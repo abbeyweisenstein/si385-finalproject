@@ -1,6 +1,7 @@
 # SI 385 Final Project
 
 **Team:** prolly not
+
 **Members:** Abbey Halabis, Abbey Weisenstein, Gianna Borrelli, Olivia Lombardo
 
 ## Layout
