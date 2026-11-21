@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+__marimo__/
+.marimo/
+.DS_Store
+.vscode/
+.idea/
