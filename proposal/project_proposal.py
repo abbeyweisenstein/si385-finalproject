@@ -105,7 +105,7 @@ def _(pd):
     # KAGGLE DATASET
 
     # Import Dataset
-    kaggle_df = pd.read_csv("sleep_debt_screen_time.csv")
+    kaggle_df = pd.read_csv("~/Desktop/si385/si385-finalproject/data/sleep_debt_screen_time.csv")
 
     # Shape of the Dataset
     print(f"Dataset Shape: {kaggle_df.shape[0]} rows, {kaggle_df.shape[1]} columns\n")
@@ -151,7 +151,7 @@ def _(pd):
     # AI-GENERATED EXTENSION
 
     # Import Dataset
-    ai_df = pd.read_csv("synthetic_exercise_hrv_columns.csv")
+    ai_df = pd.read_csv("~/Desktop/si385/si385-finalproject/data/synthetic_exercise_hrv_columns.csv")
 
     # Shape of the Dataset
     print(f"Dataset Shape: {ai_df.shape[0]} rows, {ai_df.shape[1]} columns\n")

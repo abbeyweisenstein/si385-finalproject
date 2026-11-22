@@ -1,3 +1,11 @@
+# /// script
+# requires-python = ">=3.14"
+# dependencies = [
+#     "marimo>=0.23.3",
+#     "pandas>=3.1.1",
+# ]
+# ///
+
 import marimo
 
 __generated_with = "0.25.2"
@@ -143,6 +151,12 @@ def _(ai_df, kaggle_df, pd):
 
     # Preview the Dataset
     df.head()
+    return
+
+
+@app.cell
+def _():
+    print("hi")
     return
 
 
