@@ -17,6 +17,17 @@ def _(mo):
     return
 
 
+@app.cell
+def _():
+    # Cell 1
+    # Imports
+
+    import marimo as mo
+    import pandas as pd
+
+    return mo, pd
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -41,6 +52,8 @@ def _(mo):
     Session 26, on Monday December 7, will be an open lab and project clinic. Please bring the notebook in whatever state it is in, and we will spend the session going through drafts with teams.
 
     If your data are small enough to upload, please include them; if not, the notebook should download them in a cell, so that it runs for us as it ran for you.
+
+    **NAME CELLS WITH NUMERICALS (ex. "Cell 1")**
 
     ---
     ---
@@ -73,6 +86,63 @@ def _(mo):
 
     *Describe the data honestly before you model it. Show the distributions of the variables your question depends on, how much is missing and whether the missingness looks random, and the outliers, with a judgement about whether each is real or an artifact. Please say what surprised you, because that is usually where the analysis should have changed course, and say whether it did. We will give most marks to EDA whose findings change what you do in the analysis, and few to a plot of every column with nothing said about any of them. This is not the place for a tour-de-force demonstration of your visualization abilities.*
     """)
+    return
+
+
+@app.cell
+def _(pd):
+    # Cell 2
+    # KAGGLE DATASET
+
+    # Import Dataset
+    kaggle_df = pd.read_csv("data/sleep_debt_screen_time.csv")
+
+    # Shape of the Dataset
+    print(f"Dataset Shape: {kaggle_df.shape[0]} rows, {kaggle_df.shape[1]} columns\n")
+
+    # General Dataset Information
+    kaggle_df.info()
+
+    # Preview the Dataset
+    kaggle_df.head()
+    return (kaggle_df,)
+
+
+@app.cell
+def _(pd):
+    # Cell 3
+    # AI-GENERATED EXTENSION
+
+    # Import Dataset
+    ai_df = pd.read_csv("data/synthetic_exercise_hrv_columns.csv")
+
+    # Shape of the Dataset
+    print(f"Dataset Shape: {ai_df.shape[0]} rows, {ai_df.shape[1]} columns\n")
+
+    # General Dataset Information
+    ai_df.info()
+
+    # Preview the Dataset
+    ai_df.head()
+    return (ai_df,)
+
+
+@app.cell
+def _(ai_df, kaggle_df, pd):
+    # Cell 4
+    # FINALIZED SYNTHETIC DATASET
+
+    # Merge Datasets
+    df = pd.merge(kaggle_df, ai_df, on="user_id")
+
+    # Shape of the Dataset
+    print(f"Dataset Shape: {df.shape[0]} rows, {df.shape[1]} columns\n")
+
+    # General Dataset Information
+    df.info()
+
+    # Preview the Dataset
+    df.head()
     return
 
 
