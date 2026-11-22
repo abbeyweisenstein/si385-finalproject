@@ -154,12 +154,6 @@ def _(ai_df, kaggle_df, pd):
     return
 
 
-@app.cell
-def _():
-    print("Hello")
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
