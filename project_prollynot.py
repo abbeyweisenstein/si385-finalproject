@@ -156,7 +156,7 @@ def _(ai_df, kaggle_df, pd):
 
 @app.cell
 def _():
-    print("hi")
+    print("Hello")
     return
 
 
