@@ -79,6 +79,14 @@ def _(mo):
     *~150 words, 20 points*
 
     *State the question your team set out to answer and say who would care about the answer. A good question names a population, a measurement and a comparison or relationship, and it can come out more than one way. If your question changed after the proposal, please say how and why; a question that narrowed once you saw the data is usually a better one. We will give most marks to a question the data can answer, scoped to what your team could do in six weeks.*
+
+    ### Question
+
+    Does adding the LLM-generated exercise variables (`exercise_type` and `exercise_rigor`) improve the model, and by how many fatigue points?
+
+    ### Context
+
+    [insert here]
     """)
     return
 
@@ -92,7 +100,15 @@ def _(mo):
 
     *~400 words, 45 points*
 
-    *Describe the data honestly before you model it. Show the distributions of the variables your question depends on, how much is missing and whether the missingness looks random, and the outliers, with a judgement about whether each is real or an artifact. Please say what surprised you, because that is usually where the analysis should have changed course, and say whether it did. We will give most marks to EDA whose findings change what you do in the analysis, and few to a plot of every column with nothing said about any of them. This is not the place for a tour-de-force demonstration of your visualization abilities.*
+    *Describe the data honestly before you model it. Show the distributions of the variables your question depends on, how much is missing and whether the missingness looks random, and the outliers, with a judgement about whether each is real or an artifact. Please say what surprised you, because that is usually where the analysis should have changed course, and say whether it did. We will give most marks to EDA whose findings change what you do in the analysis, and few marks to a plot of every column with nothing said about any of them. This is not the place for a tour-de-force demonstration of your visualization abilities.*
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Importing Datasets
     """)
     return
 
@@ -151,6 +167,83 @@ def _(ai_df, kaggle_df, pd):
 
     # Preview the Dataset
     df.head()
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Data Cleaning Discussion
+
+    [insert disclosure/discussion here]
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Visualizations (AI-Generated and Merged Dataset)
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell 5
+    # AI-Generarted Dataset Visualizations
+
+
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    [insert interpretation here]
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell 6 
+    # Merged Dataset Visualizations
+
+
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    [insert interpretation here]
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Outliers
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell 7
+    # Outliers
+
+
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    [insert interpretation here]
+    """)
     return
 
 
