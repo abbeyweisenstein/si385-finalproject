@@ -167,7 +167,7 @@ def _(ai_df, kaggle_df, pd):
 
     # Preview the Dataset
     df.head()
-    return
+    return (df,)
 
 
 @app.cell(hide_code=True)
@@ -193,7 +193,6 @@ def _():
     # Cell 5
     # AI-Generarted Dataset Visualizations
 
-
     return
 
 
@@ -209,7 +208,6 @@ def _(mo):
 def _():
     # Cell 6 
     # Merged Dataset Visualizations
-
 
     return
 
@@ -235,7 +233,6 @@ def _():
     # Cell 7
     # Outliers
 
-
     return
 
 
@@ -244,6 +241,42 @@ def _(mo):
     mo.md(r"""
     [insert interpretation here]
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Group and Aggregate
+    """)
+    return
+
+
+@app.cell
+def _(df, pd):
+    pd.crosstab(df['exercise_type'], df['exercise_rigor'], margins=True)
+    return
+
+
+@app.cell
+def _(df):
+    print(df.groupby('exercise_type')['next_day_fatigue_score'].agg(['count', 'mean', 'std']).round(2))
+    print(df.groupby('exercise_rigor')['next_day_fatigue_score'].agg(['count', 'mean', 'std']).round(2))
+    return
+
+
+@app.cell
+def _(df):
+    df.pivot_table(index="exercise_type", columns="exercise_rigor", values="next_day_fatigue_score", aggfunc="mean").round(2)
+    return
+
+
+@app.cell
+def _(df, pd):
+    # Cell 9
+    # Benchmark: Fatigue by Sleep Debt Quartile
+
+    df.groupby(pd.qcut(df["sleep_debt_category"], 4))["fatigue_score"].agg(["count", "mean"]).round(2)
     return
 
 
