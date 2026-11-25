@@ -32,8 +32,12 @@ def _():
 
     import marimo as mo
     import pandas as pd
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression, LinearRegression
+    from sklearn.model_selection import cross_val_score
 
-    return mo, pd
+    return mo, pd, plt
 
 
 @app.cell(hide_code=True)
@@ -74,7 +78,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## Question and Context
+    # Question and Context
 
     *~150 words, 20 points*
 
@@ -96,7 +100,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## Exploratory Data Analysis
+    # Exploratory Data Analysis
 
     *~400 words, 45 points*
 
@@ -173,9 +177,9 @@ def _(ai_df, kaggle_df, pd):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Data Cleaning Discussion
+    ## Data Cleaning Discussion
 
-    [insert disclosure/discussion here]
+    [insert disclosure/discussion here] [include discussion of no missing values]
     """)
     return
 
@@ -183,23 +187,107 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Visualizations (AI-Generated and Merged Dataset)
+    ## AI-Generated Dataset Exploration & Visualizations
     """)
     return
 
 
 @app.cell
-def _():
-    # Cell 5
-    # AI-Generarted Dataset Visualizations
+def _(ai_df):
+    # Cell _
+    # sleep_hrv Summary
 
+    print("sleep_hrv Summary")
+    print()
+    ai_df["sleep_hrv"].describe().round(1)
+    return
+
+
+@app.cell
+def _(ai_df):
+    # Cell _
+    # sleep_hrv Summary by Rigor
+
+    print("sleep_hrv Summary by Exercise Rigor")
+    ai_df.groupby("exercise_rigor")["sleep_hrv"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
+    return
+
+
+@app.cell
+def _(ai_df, plt):
+    # Cell _
+    # Visualizations
+
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.5))
+
+    # Exercise Type Distribution
+    ai_df["exercise_type"].value_counts().plot.bar(ax=axes[0], rot=20)
+    axes[0].set_title("exercise_type")
+    axes[0].set_ylabel("count")
+
+    # Exercise Rigor Distribution
+    ai_df["exercise_rigor"].value_counts()[["low", "moderate", "high"]].plot.bar(ax=axes[1], rot=0)
+    axes[1].set_title("exercise_rigor")
+
+    # Sleep HRV Distribution
+    axes[2].hist(ai_df["sleep_hrv"], bins=40, edgecolor="white")
+    axes[2].set_title("sleep_hrv")
+    axes[2].set_xlabel("ms")
+
+    plt.tight_layout()
+    fig
+    return
+
+
+@app.cell
+def _(df, kaggle_df, pd):
+    # Cell _
+    # Correlation Matrix (Kaggle Cols & AI-Generated Cols)
+
+    print("Correlations Between Kaggle Columns & AI-Generated Columns")
+
+    # Kaggle Numeric Columns 
+    # bedtime_hour dropped: it wraps at midnight, so correlations would be warped
+    kaggle_num = (df[kaggle_df.columns]
+        .drop(columns=["user_id", "bedtime_hour"])
+        .select_dtypes(["number", "bool"])
+        .astype(float))
+
+    # AI Columns in Numeric Form
+    ai_num = pd.concat([df[["sleep_hrv"]],
+        df["exercise_rigor"].map({"low": 0, "moderate": 1, "high": 2}).rename("rigor_score"),
+        pd.get_dummies(df["exercise_type"]).astype(float),
+    ], axis=1)
+
+    pd.concat([ai_num, kaggle_num], axis=1).corr().loc[kaggle_num.columns, ai_num.columns].round(2)
+    return
+
+
+@app.cell
+def _(df):
+    # Cell _
+    # AI Cols Based on Kaggle Cols?
+
+    df.groupby("exercise_rigor")["physical_activity_min"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    [insert interpretation here]
+    Looking at the distributions of our AI-Generated Dataset, `exercise_type` is uneven (aerobic 32%, strength 31%, flexibility 26%, balance 11%), `exercise_rigor` is 40% low, 37% moderate and 23% high, and `sleep_hrv` is right-skewed (mean 48.8 ms, median 47.3). `sleep_hrv` rises with rigor, from 43.6 ms for low to 57.6 for high. The LLM built this pattern in, so it is a designed correlation, not evidence of a real physiological effect.
+
+    **Surprising Discoveries:** Rather than generating randomly, the LLM appears to have derived its new columns from the Kaggle columns. `exercise_rigor` tracks `physical_activity_min` (r = 0.66) and is near zero with the evening behaviors. `sleep_hrv` correlates with deep sleep % (0.50), sleep efficiency (0.45), age (-0.37) and caffeine intake (-0.36). Exercise type tracks age, where strength training is 42% of people aged 25 and under and 0% of those over 55.
+
+    **Analysis Changes:** While we expected the generated columns to add predictive power for fatigue, the exercise rigor correlates only -0.04 with fatigue, so we expect the exercise variables to add little. `sleep_hrv` is the exception (r = -0.47 with fatigue), but it is derived from existing sleep and evening columns, so we will test it with and without them. This influenced us to then widen our question, expanding beyond whether AI-generated data would improve a fatigue model, to include [INCLUDE EXTENSION HERE AFTER NEXT DISUCSSION]
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Merged Dataset Exploration & Visualizations
     """)
     return
 
@@ -208,7 +296,6 @@ def _(mo):
 def _():
     # Cell 6 
     # Merged Dataset Visualizations
-
     return
 
 
@@ -223,7 +310,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Outliers
+    ## Outliers
     """)
     return
 
@@ -232,7 +319,6 @@ def _(mo):
 def _():
     # Cell 7
     # Outliers
-
     return
 
 
@@ -247,7 +333,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Group and Aggregate
+    ## Group and Aggregate
     """)
     return
 
@@ -285,7 +371,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## Analysis
+    # Analysis
 
     *~450 words, 55 points*
 
@@ -299,7 +385,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## Limitations
+    # Limitations
 
     *~250 words, 30 points*
 
@@ -313,7 +399,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## Decision We Would Defend
+    # Decision We Would Defend
 
     *~250 words, 30 points*
 
