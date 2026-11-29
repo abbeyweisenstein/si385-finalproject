@@ -178,9 +178,15 @@ def _(ai_df, kaggle_df, pd):
 def _(mo):
     mo.md(r"""
     ## Data Cleaning Discussion
+    (i will come back to this after the outlier exploration i just got stuck)
 
-    [insert disclosure/discussion here] [include discussion of no missing values]
+    Since the original dataset is synthetic, and our additional columns are also artificially generated, our exploratory data analysis did not include as much data cleaning as a standard dataset would. As shown in code cells 2 and 3, all columns in both the the original Kaggle dataset and the AI-generated extention show a full 8500 non-null values out of 8500 total records.
     """)
+    return
+
+
+@app.cell
+def _():
     return
 
 
@@ -189,6 +195,11 @@ def _(mo):
     mo.md(r"""
     ## AI-Generated Dataset Exploration & Visualizations
     """)
+    return
+
+
+@app.cell
+def _():
     return
 
 
