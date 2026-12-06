@@ -405,6 +405,55 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    ## Regression
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell _
+
+    # [put more cells and markdown here for the regression]
+    # random forest & either ols or knn 
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Hypothesis Test
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell _ 
+
+    # [put more cells and markdown here for the hypothesis test]
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Uncovering AI Variable Patterns
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell _
+
+    # [put more cells and markdown here for the patterns]
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
 
     # Limitations
