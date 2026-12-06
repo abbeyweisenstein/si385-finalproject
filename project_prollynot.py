@@ -1,8 +1,10 @@
 # /// script
 # requires-python = ">=3.14"
 # dependencies = [
-#     "marimo>=0.23.3",
+#     "marimo>=0.23.11",
+#     "matplotlib>=3.11.2",
 #     "pandas>=3.1.1",
+#     "scikit-learn>=1.9.1",
 # ]
 # ///
 
@@ -388,6 +390,55 @@ def _(mo):
 
     *Carry out at least one inferential or model-based analysis, such as a hypothesis test, a regression, a clustering or a classifier. The method should be the one your question and your data can support, which is not always the most advanced one the course has covered. Check its assumptions, report its results in units a reader can use, and say what the result means for your question. We will give most marks to a method that suits the question, applied correctly, with its output interpreted rather than pasted.*
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Regression
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell _
+
+    # [put more cells and markdown here for the regression]
+    # random forest & either ols or knn 
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Hypothesis Test
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell _ 
+
+    # [put more cells and markdown here for the hypothesis test]
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Uncovering AI Variable Patterns
+    """)
+    return
+
+
+@app.cell
+def _():
+    # Cell _
+
+    # [put more cells and markdown here for the patterns]
     return
 
 
