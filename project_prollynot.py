@@ -37,9 +37,16 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     from sklearn.linear_model import LogisticRegression, LinearRegression
-    from sklearn.model_selection import cross_val_score
+    from sklearn.model_selection import cross_val_score, train_test_split
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+    from matplotlib.colors import to_rgb
+    from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
+    from sklearn.metrics import mean_absolute_error, mean_squared_error
 
-    return mo, pd, plt
+    return RandomForestRegressor, mo, pd, plt, train_test_split
 
 
 @app.cell(hide_code=True)
@@ -474,30 +481,31 @@ def _(df):
     return
 
 
-app._unparsable_cell(
-    r"""
+@app.cell
+def _(RandomForestRegressor, df, train_test_split):
     from enum import Enum
-    from 
+ 
     # exclude next_day_fatigue_score, sleep_debt_category,
     STANDARD_FEATURES = []
     FULL_FEATURES = []
 
     df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True)
 
-    
 
-    def pipeline(features, model):
+    def pipeline(features, target, model):
         if model == 'rfr':
-
+            rfr = RandomForestRegressor(n_estimators=250, random_state=0).fit(
+        df[features], df[target])
         else: 
+            # other model
+            pass
+
     
 
     #  
     # 
-    # 
-    """,
-    name="_"
-)
+    #
+    return
 
 
 @app.cell(hide_code=True)
