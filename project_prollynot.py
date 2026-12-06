@@ -178,16 +178,18 @@ def _(ai_df, kaggle_df, pd):
 def _(mo):
     mo.md(r"""
     ## Data Cleaning Discussion
-    (i will come back to this after the outlier exploration i just got stuck)
 
     Since the original dataset is synthetic, and our additional columns are also artificially generated, our exploratory data analysis did not include as much data cleaning as a standard dataset would. As shown in code cells 2 and 3, all columns in both the the original Kaggle dataset and the AI-generated extention show a full 8500 non-null values out of 8500 total records.
     """)
     return
 
 
-@app.cell
-def _():
-    return
+app._unparsable_cell(
+    r"""
+    df.isna*(.sum())
+    """,
+    name="_"
+)
 
 
 @app.cell(hide_code=True)
@@ -327,9 +329,11 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _(plt):
     # Cell 7
     # Outliers
+
+    plt
     return
 
 
@@ -345,6 +349,19 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     ## Group and Aggregate
+    """)
+    return
+
+
+@app.cell
+def _():
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+ 
     """)
     return
 
@@ -373,7 +390,10 @@ def _(df, pd):
     # Cell 9
     # Benchmark: Fatigue by Sleep Debt Quartile
 
+
     df.groupby(pd.qcut(df["sleep_debt_category"], 4))["fatigue_score"].agg(["count", "mean"]).round(2)
+
+    df['fatigue_score']
     return
 
 
@@ -389,6 +409,38 @@ def _(mo):
     *Carry out at least one inferential or model-based analysis, such as a hypothesis test, a regression, a clustering or a classifier. The method should be the one your question and your data can support, which is not always the most advanced one the course has covered. Check its assumptions, report its results in units a reader can use, and say what the result means for your question. We will give most marks to a method that suits the question, applied correctly, with its output interpreted rather than pasted.*
     """)
     return
+
+
+@app.cell
+def _(df):
+    df.columns
+    return
+
+
+app._unparsable_cell(
+    r"""
+    from enum import Enum
+    from 
+    # exclude next_day_fatigue_score, sleep_debt_category,
+    STANDARD_FEATURES = []
+    FULL_FEATURES = []
+
+    df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True)
+
+    
+
+    def pipeline(features, model):
+        if model == 'rfr':
+
+        else: 
+    
+
+    #  
+    # 
+    # 
+    """,
+    name="_"
+)
 
 
 @app.cell(hide_code=True)
