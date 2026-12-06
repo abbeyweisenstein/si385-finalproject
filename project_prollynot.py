@@ -1,8 +1,10 @@
 # /// script
 # requires-python = ">=3.14"
 # dependencies = [
-#     "marimo>=0.23.3",
+#     "marimo>=0.23.11",
+#     "matplotlib>=3.11.2",
 #     "pandas>=3.1.1",
+#     "scikit-learn>=1.9.1",
 # ]
 # ///
 
@@ -87,6 +89,7 @@ def _(mo):
     ### Question
 
     Does adding the LLM-generated exercise variables (`exercise_type` and `exercise_rigor`) improve the model, and by how many fatigue points?
+
 
     ### Context
 
@@ -369,11 +372,19 @@ def _(df):
 
 
 @app.cell
-def _(df, pd):
+def _(df):
     # Cell 9
-    # Benchmark: Fatigue by Sleep Debt Quartile
+    # Benchmark: Fatigue by Sleep Debt Category
 
-    df.groupby(pd.qcut(df["sleep_debt_category"], 4))["fatigue_score"].agg(["count", "mean"]).round(2)
+    df.groupby("sleep_debt_category")["next_day_fatigue_score"].agg(["count", "mean", "std"]).round(2)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The exercise groups are unevenly sized and strongly linked. Strength training skews toward high and moderate rigor, while flexibility and balance skew toward low, and two cells (balance/high, n=22; flexibility/high, n=65) are very small. Mean next-day fatigue differs little across groups: by type it ranges from 4.49 to 4.77 (std ≈ 0.95), and by rigor from 4.48 to 4.58. Balance exercise is highest, but the type-by-rigor pattern is inconsistent and the most extreme cell rests on 22 observations. We will therefore treat type and rigor cautiously because they overlap.
+    """)
     return
 
 
