@@ -323,8 +323,66 @@ def _(mo):
 
 @app.cell
 def _():
-    # Cell 6 
+    return
+
+
+@app.cell
+def _(df):
+    # Cell _ 
+    #Next-Day Fatigue Summary
+
+    print("Next-Day Fatigue Summary")
+    df["next_day_fatigue_score"].describe().round(2)
+    return
+
+
+@app.cell
+def _(df):
+    # Cell _
+    #Fatigue Summary by Exercise Type
+
+    print("Fatigue Summary by Exercise Type")
+
+    df.groupby("exercise_type")["next_day_fatigue_score"].agg(
+        ["count", "mean", "median", "std"]
+    ).round(2)
+    return
+
+
+@app.cell
+def _(df, plt):
+    # Cell _
     # Merged Dataset Visualizations
+
+    _fig, _axes = plt.subplots(1, 3, figsize=(15,4))
+
+    #Average fatigue by excercise type 
+    df.groupby("exercise_type")["next_day_fatigue_score"].mean().plot.bar(ax=_axes[0], rot = 20
+    )
+    _axes[0].set_title("Fatigue by Excercise Type")
+    _axes[0].set_ylabel("Average Fatigue Score")
+
+
+    #Average fatigue by exercise rigor 
+    df.groupby("exercise_rigor")["next_day_fatigue_score"].mean().loc[["low", "moderate", "high"]
+    ].plot.bar(ax=_axes[1], rot=0)
+
+    _axes[1].set_title("Fatigue by Exercise Rigor")
+    _axes[1].set_ylabel("Average Fatigue Score")
+
+    #Relationship between sleep HRV and fatigue 
+    _axes[2].scatter( 
+        df["sleep_hrv"],
+        df["next_day_fatigue_score"],
+        alpha=0.2
+    )
+    _axes[2].set_title("Sleep HRV vs. Fatigue")
+    _axes[2].set_xlabel("Sleep HRV (ms)")
+    _axes[2].set_ylabel("Fatigue Score")
+
+    plt.tight_layout()
+    _fig
+
     return
 
 
