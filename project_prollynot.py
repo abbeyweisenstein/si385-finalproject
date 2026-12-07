@@ -350,6 +350,32 @@ def _(df):
 
 
 @app.cell
+def _(df):
+    # Cell _ 
+    #Fatigue Summary by Exercise Rigor
+
+    print("Fatigue Summary by Exercise Rigor")
+
+    df.groupby("exercise_rigor")["next_day_fatigue_score"].agg(
+        ["count", "mean", "median", "std"]
+        ).round(2).loc[["low", "moderate", "high"]]
+    return
+
+
+@app.cell
+def _(df):
+    # Cell _
+    #Correlation Between Sleep HRV and Fatigue 
+
+    print("Correlation Between Sleep HRV and Fatigue")
+
+    df[["sleep_hrv", "next_day_fatigue_score"]].corr().round(2)
+
+
+    return
+
+
+@app.cell
 def _(df, plt):
     # Cell _
     # Merged Dataset Visualizations
@@ -389,7 +415,9 @@ def _(df, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    [insert interpretation here]
+    Across the 8,500 observations, the average next-day fatigue score was 4.55 with a standard deviation of 0.95. Comparing the exercise types, balance exercise had the highest average fatigue score of 4.77 while strength training had the lowest average score of 4.49. It is important to note that these differences between exercise types were fairly small.
+
+    Exercise rigor showed less variation, with only a 0.10 point difference between low and high rigor. Sleep HRV had a moderate negative correlation of -0.47 with fatigue. These findings suggest to us that HRV may be more useful in predicting fatigue levels than the other two AI generated variables. However, despite this, we still need to determine whether these two variables provide additional predictive value to our model in some other way beyond what the original dataset already displays to us.
     """)
     return
 
@@ -403,18 +431,66 @@ def _(mo):
 
 
 @app.cell
-def _(plt):
-    # Cell 7
+def _(df, plt):
+    # Cell _
     # Outliers
 
-    plt
+    _fig, _axes = plt.subplots(1,3, figsize=(13,4))
+
+    #Fatigue outliers
+    _axes[0].boxplot(df["next_day_fatigue_score"])
+    _axes[0].set_title("Next-Day Fatigue")
+    _axes[0].set_ylabel("Fatigue Score")
+
+    #Sleep HRV outliers
+    _axes[1].boxplot(df["sleep_hrv"])
+    _axes[1].set_title("Sleep HRV")
+    _axes[1].set_ylabel("HRV (ms)")
+
+    #Physical Activity outliers
+    _axes[2].boxplot(df["physical_activity_min"])
+    _axes[2].set_title("Physical Activity")
+    _axes[2].set_ylabel("Minutes")
+
+    plt.tight_layout()
+    _fig
+    return
+
+
+@app.cell
+def _(df):
+    # Counts
+
+    for _col in ["next_day_fatigue_score", "sleep_hrv", "physical_activity_min"]:
+        _q1 = df[_col].quantile(0.25)
+        _q3 = df[_col].quantile(0.75)
+        _iqr = _q3 - _q1
+
+        _lower = _q1 - 1.5 * _iqr
+        _upper = _q3 + 1.5 * _iqr
+
+        _outliers = df[(df[_col] < _lower) | (df[_col] > _upper)]
+
+        print(_col)
+
+        print("Lower bound:" , round(_lower, 2))
+        print("Upper bound:", round(_upper, 2))
+
+
+        #Outlier count
+        print("Number of outliers:", len(_outliers))
+        print("Percentage:", round(len(_outliers) / len(df) * 100, 2), "%")
+        print()
+
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    [insert interpretation here]
+    I used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physcial activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
+
+    Since both of these datasets were generated, one a simulation and one with an AI tool, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
     """)
     return
 
