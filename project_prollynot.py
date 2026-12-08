@@ -46,7 +46,18 @@ def _():
     from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
     from sklearn.metrics import mean_absolute_error, mean_squared_error
 
-    return RandomForestRegressor, mo, pd, plt, train_test_split
+    return (
+        ColumnTransformer,
+        LogisticRegression,
+        OneHotEncoder,
+        RandomForestRegressor,
+        StandardScaler,
+        make_pipeline,
+        mo,
+        pd,
+        plt,
+        train_test_split,
+    )
 
 
 @app.cell(hide_code=True)
@@ -371,7 +382,6 @@ def _(df):
 
     df[["sleep_hrv", "next_day_fatigue_score"]].corr().round(2)
 
-
     return
 
 
@@ -408,7 +418,6 @@ def _(df, plt):
 
     plt.tight_layout()
     _fig
-
     return
 
 
@@ -481,7 +490,6 @@ def _(df):
         print("Number of outliers:", len(_outliers))
         print("Percentage:", round(len(_outliers) / len(df) * 100, 2), "%")
         print()
-
     return
 
 
@@ -575,11 +583,100 @@ def _(mo):
 
 
 @app.cell
-def _():
+def _(df):
+    df.columns
+    return
+
+
+@app.cell
+def _(
+    ColumnTransformer,
+    LogisticRegression,
+    OneHotEncoder,
+    RandomForestRegressor,
+    StandardScaler,
+    make_pipeline,
+):
     # Cell _
 
     # [put more cells and markdown here for the regression]
     # random forest & either ols or knn 
+
+ 
+    # exclude next_day_fatigue_score, sleep_debt_category,
+
+    _numeric = ['age', 'bedtime_hour', 'screen_time_before_bed_min',
+                'screen_brightness_pct', 'blue_light_filter_on', 'caffeine_intake_mg',
+                'caffeine_last_hour', 'physical_activity_min', 'room_temperature_f',
+                'ambient_noise_db', 'sleep_onset_latency_min', 'total_sleep_hours',
+                'rem_sleep_pct', 'deep_sleep_pct', 'awakenings_count']
+    _categorical = ['gender', 'chronotype', 'occupation', 'primary_app_category']
+
+    standard_features = _numeric, _categorical
+    full_features = _numeric + ['sleep_hrv'], _categorical + ['exercise_type', 'exercise_rigor']
+
+    cols = _numeric + _categorical
+    full_cols = _numeric + ['sleep_hrv'] + _categorical + ['exercise_type', 'exercise_rigor']
+
+    def prepare(numeric_step, numeric, categorical):
+        return ColumnTransformer([('numeric', numeric_step, numeric),
+                                  ('categorical', OneHotEncoder(handle_unknown='ignore'),
+                                   categorical)], verbose_feature_names_out=False)
+
+
+    def pipeline(data, feature_set, target, method):
+        numeric, categorical = feature_set
+        if method == 'rfr':
+            step = 'passthrough'
+            function = RandomForestRegressor(n_estimators=250, random_state=0)
+        elif method == 'lgr':
+            step = StandardScaler()
+            function = LogisticRegression(max_iter=2000)
+        model = make_pipeline(prepare(step, numeric, categorical), function)
+        return model.fit(data[numeric + categorical], data[target])
+
+
+    return cols, full_cols, full_features, pipeline, standard_features
+
+
+@app.cell
+def _(df, full_features, pipeline, standard_features, train_test_split):
+    # rfr regressions
+    # target: next_day_fatigue_score
+
+    df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True, random_state=0)
+    standard_rfr = pipeline(df_train, standard_features, 'next_day_fatigue_score', 'rfr')
+    standard_rfr_predict = standard_rfr.predict(df_test)
+
+    full_rfr = pipeline(df_train, full_features, 'next_day_fatigue_score', 'rfr')
+    full_rfr_predict = full_rfr.predict(df_test)
+
+
+    return df_test, df_train, full_rfr, standard_rfr
+
+
+@app.cell
+def _(cols, df_test, full_cols, full_rfr, standard_rfr):
+    standard_rfr.score(df_test[cols], df_test['next_day_fatigue_score']), full_rfr.score(df_test[full_cols], df_test['next_day_fatigue_score'])
+    return
+
+
+@app.cell
+def _(df_test, df_train, full_features, pipeline, standard_features):
+    standard_lgr = pipeline(df_train, standard_features, 'sleep_debt_category', 'lgr')
+    standard_lgr_predict = standard_lgr.predict(df_test)
+
+
+    full_lgr = pipeline(df_train, full_features, 'sleep_debt_category', 'lgr')
+    full_lgr_predict = full_lgr.predict(df_test)
+
+    standard_lgr_predict, full_lgr_predict
+    return full_lgr, standard_lgr
+
+
+@app.cell
+def _(cols, df_test, full_cols, full_lgr, standard_lgr):
+    standard_lgr.score(df_test[cols], df_test['sleep_debt_category']), full_lgr.score(df_test[full_cols], df_test['sleep_debt_category'])
     return
 
 
@@ -695,29 +792,7 @@ def _(df):
 
 
 @app.cell
-def _(RandomForestRegressor, df, train_test_split):
-    from enum import Enum
- 
-    # exclude next_day_fatigue_score, sleep_debt_category,
-    STANDARD_FEATURES = []
-    FULL_FEATURES = []
-
-    df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True)
-
-
-    def pipeline(features, target, model):
-        if model == 'rfr':
-            rfr = RandomForestRegressor(n_estimators=250, random_state=0).fit(
-        df[features], df[target])
-        else: 
-            # other model
-            pass
-
-
-
-    #  
-    # 
-    #
+def _():
     return
 
 
