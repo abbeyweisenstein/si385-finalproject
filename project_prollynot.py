@@ -1073,7 +1073,7 @@ def _(mo):
 
     </div>
 
-    In order to test how strongly controllable pre-bedtime behaviors and LLM-generated features predict next-day fatigue and sleep debt, we grouped predictors into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP`, held out a 25% test set, and benchmarked all models against a naive baseline that always predicts the training mean fatigue score or majority sleep-debt class (Cells 21, 23, 24). Because EDA revealed nonlinear relationships and overlapping exercise subgroups with small sample sizes (such as balance at high rigor, $n = 22$), we used a 250-tree Random Forest regressor for continuous `next_day_fatigue_score` and standardized Logistic Regression for multi-class `sleep_debt_category` (Cells 18, 22).
+    In order to test how strongly controllable pre-bedtime behaviors and LLM-generated features predict next-day fatigue and sleep debt, we grouped predictors into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP`, held out a 25% test set, and benchmarked all models against a naive baseline that always predicts the training mean fatigue score or majority sleep-debt class (Cells 21, 23, 24). Because EDA revealed nonlinear relationships and overlapping exercise subgroups with small sample sizes (such as balance at high rigor, n = 22), we used a 250-tree Random Forest regressor for continuous `next_day_fatigue_score` and standardized Logistic Regression for multi-class `sleep_debt_category` (Cells 18, 22).
 
     **Controllable Choices & Activity**
 
@@ -1096,10 +1096,6 @@ def _(mo):
     ---
 
     # **Limitations**
-
-    *~250 words, 30 points*
-
-    *Say what your analysis cannot support and why: what the data do not cover, which assumptions held only approximately or not at all, and what a sceptical reader would want to see before believing your conclusion, and then say what you would do with more time or better data. We will give most marks to limitations specific to your analysis, and few to ones that could be written about anybody’s project, such as “the sample may not be representative”, unless you say how it is unrepresentative and how that would affect your result.*
     """)
     return
 
@@ -1113,7 +1109,7 @@ def _(mo):
 
     </div>
 
-    Our findings cannot be generalized to real-world sleep physiology because the dataset is synthetic at two levels: the 8,500-row Kaggle baseline was simulated, and Claude generated exercise_type, exercise_rigor, and sleep_hrv by formula from existing columns (Cells 2, 3, 11). Recovering strong patterns (such as sleep_hrv rising from 43.6 ms at low rigor to 57.6 ms at high rigor) only confirms that the LLM can generate a pattern from other information rather than proving real biological effects (Cells 9, 29).
+    Our findings cannot be generalized to real-world sleep physiology because the dataset is synthetic at two levels: the 8,500-row Kaggle baseline was simulated, and Claude generated `exercise_type`, `exercise_rigor`, and `sleep_hrv` by formula from existing columns (Cells 2, 3, 11). Recovering strong patterns (such as sleep_hrv rising from 43.6 ms at low rigor to 57.6 ms at high rigor) only confirms that the LLM can generate a pattern from other information rather than proving real biological effects (Cells 9, 29).
 
     Additionally, while our motivation considers the interests of college students, our results do not capture college students specifically. Because the sample spans adults aged 16 to 55+ across multiple occupations and Claude linked exercise type heavily to age (such as strength training at 42% for ages 16–24 versus near 0% for ages 55+), averages across the dataset may obscure routines that are specific to students such as irregular sleep schedules or dorm noise/temperature constraints (Cells 21, 28).
 
@@ -1130,10 +1126,6 @@ def _(mo):
     ---
 
     # **Decision We Would Defend**
-
-    *~250 words, 30 points*
-
-    *Choose the single analytical decision your team would defend, and the alternative you rejected. Please write this section in the same way as a DoU memo: name the cell where you made the choice, quote the numbers your notebook produced under both versions, and argue against the alternative in its strongest form. We will give most marks to a decision that changed the result, defended with numbers from your own notebook.*
     """)
     return
 
@@ -1312,11 +1304,24 @@ def _(mo):
     mo.md(r"""
     <div align="center">
 
-    ## **Decision We'd Defend**
+    ## **Decision We Would Defend**
 
     </div>
 
-    [insert here]
+    **Decision**
+
+    In defining our feature groups and primary models, we chose to exclude overnight sleep metrics (`SLEEP`: `total_sleep_hours`, `sleep_efficiency_pct`, `sleep_onset_latency_min`, `rem_sleep_pct`, `deep_sleep_pct`, `awakenings_count`, and `sleep_hrv`) from our main predictive models, rejecting the alternative of including all available physiological sleep columns (Cells 21, 30, 31, 32, 33).
+
+    **Evidence from Our Models**
+
+    Including `SLEEP` dramatically inflates our out-of-sample accuracy. Random Forest fatigue $R^2$ jumps from 0.447 (MAE 0.560) to 0.782 (MAE 0.354), and Logistic Regression sleep-debt classification accuracy jumps from 0.541 to 0.821 (Cells 36, 37, 38, 39). However, our Linear Regression comparison shows that adding `SLEEP` increases $R^2$ from 0.418 to 0.818 while shrinking the estimated habit effects significantly. `+60 min screen time` drops from +0.52 to +0.23 fatigue points, `+100 mg caffeine` falls from +0.31 to +0.07, `blue-light filter on` weakens from -0.29 to -0.16, and `+1 hr later bedtime` collapses from +0.13 to -0.01 (Cell 40). This means that including overnight sleep metrics makes evening habits look nearly irrelevant, shifting the model from measuring how bedtime choices affect next-day fatigue to asking how habits matter once sleep quality is already known.
+
+    **Why We Reject the Strongest Counterargument**
+
+    The strongest argument for including `SLEEP` is raw predictive performance ($R^2$ = 0.782 vs 0.447 and 0.821 vs 0.541 accuracy), especially for catching Severe sleep debt (Cells 36, 37, 38, 39). We reject this alternative for two main reasons:
+
+    - **Actionability & Timing**: Our question targets actionable bedtime advice, when an individual cannot observe `total_sleep_hours` or `sleep_hrv` yet. By excluding `SLEEP`, our model relies exclusively on information a student actually has before going to sleep, keeping its predictions directly usable for changing evening habits.
+    - **Causal Mediation & Target Leakage:** Overnight sleep metrics sit causally between evening habits and next-day fatigue (and `total_sleep_hours` borders on target/data leakage for `sleep_debt_category`), so holding them constant absorbs and obscures the very behavioral effects we set out to measure (Cell 40).
     """)
     return
 
@@ -1331,11 +1336,13 @@ def _(mo):
     **Tool Used**: Claude
 
     **Usage**:
-    - **key point**: details
-
-    generating some code, especially repetitive or generating better ways to display information effectively
+    - **Synthetic Data Extension & Answer Key**: We used Claude to generate three additional columns (`exercise_type`, `exercise_rigor`, and `sleep_hrv`) grounded in existing columns using the prompt from our proposal, as well as the answer key linked in the *Uncovering AI Variable Patterns* section.
+    - **EDA & Pattern Analysis Support**: We used Claude in the *Exploratory Data Analysis* and *Uncovering AI Variable Patterns* sections, including drafting a conclusion markdown cell from the EDA section and removing duplicated findings.
+    - **Code & Formatting Assistance**: We used Claude to help format `pandas` syntax in EDA, generate repetitive code, and suggest clearer ways to present information.
+    - **Final Notebook Review**: We are using Claude to review the final notebook to verify that nothing is overlooked and that the assignment scope is fully addressed and meeting expectations.
 
     **Output Verification**:
+    - We executed the code directly, referenced materials from SI 385 and other UMSI courses, checked all numbers in our write-ups against the notebook outputs, and reviewed the final notebook to confirm accuracy and alignment with the assignment requirements.
     """)
     return
 
