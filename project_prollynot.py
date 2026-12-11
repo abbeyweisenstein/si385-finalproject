@@ -235,7 +235,7 @@ def _(mo):
     mo.md(r"""
     ### Outliers
 
-    I used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physcial activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
+    I used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physical activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
 
     Since both of these datasets were generated, one a simulation and one with an AI tool, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
     """)
@@ -308,7 +308,7 @@ def _(ai_df):
     # Cell _
     # sleep_hrv Summary
 
-    print("sleep_hrv Summary:")
+    print("sleep_hrv Summary: ")
     ai_df["sleep_hrv"].describe().round(1)
     return
 
@@ -318,7 +318,7 @@ def _(ai_df):
     # Cell _
     # sleep_hrv Summary by Rigor
 
-    print("sleep_hrv Summary by Exercise Rigor:")
+    print("sleep_hrv Summary by Exercise Rigor: ")
     ai_df.groupby("exercise_rigor")["sleep_hrv"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
     return
 
@@ -373,15 +373,6 @@ def _(df, kaggle_df, pd):
     return
 
 
-@app.cell
-def _(df):
-    # Cell _
-    # AI Cols Based on Kaggle Cols?
-
-    df.groupby("exercise_rigor")["physical_activity_min"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
-    return
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -407,7 +398,7 @@ def _(df):
     # Cell _ 
     # Next-Day Fatigue Summary
 
-    print("Next-Day Fatigue Summary:")
+    print("Next-Day Fatigue Summary: ")
     df["next_day_fatigue_score"].describe().round(2)
     return
 
@@ -417,7 +408,7 @@ def _(df):
     # Cell _
     # Fatigue Summary by Exercise Type
 
-    print("Fatigue Summary by Exercise Type:")
+    print("Fatigue Summary by Exercise Type: ")
 
     df.groupby("exercise_type")["next_day_fatigue_score"].agg(
         ["count", "mean", "median", "std"]
@@ -430,7 +421,7 @@ def _(df):
     # Cell _ 
     # Fatigue Summary by Exercise Rigor
 
-    print("Fatigue Summary by Exercise Rigor:")
+    print("Fatigue Summary by Exercise Rigor: ")
 
     df.groupby("exercise_rigor")["next_day_fatigue_score"].agg(
         ["count", "mean", "median", "std"]
@@ -443,7 +434,7 @@ def _(df):
     # Cell _
     # Correlation Between Sleep HRV and Fatigue 
 
-    print("Correlation Between Sleep HRV and Fatigue:")
+    print("Correlation Between Sleep HRV and Fatigue: ")
 
     df[["sleep_hrv", "next_day_fatigue_score"]].corr().round(2)
     return
@@ -566,8 +557,8 @@ def _(mo):
     return
 
 
-@app.cell
-def _():
+app._unparsable_cell(
+    r"""
     # Cell _ 
     # Column Categories
 
@@ -597,12 +588,11 @@ def _():
     # Sleep Info Columns 
     SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
             "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
-<<<<<<< HEAD
-    return AI_COLS, CHOICES
-=======
 
     return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
->>>>>>> b58056c7173c535c497bdb508a3222465fdb66be
+    """,
+    name="_"
+)
 
 
 @app.cell(hide_code=True)
