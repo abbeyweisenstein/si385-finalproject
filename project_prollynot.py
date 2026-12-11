@@ -1073,19 +1073,19 @@ def _(mo):
 
     </div>
 
-    To test how strongly controllable pre-bedtime behaviors and LLM-generated features predict next-day fatigue and sleep debt, we grouped predictors into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP`, held out a 25% test set, and benchmarked all models against a naive baseline that always predicts the training mean fatigue score or majority sleep-debt class (Cells 21, 23, 24). Because EDA revealed nonlinear relationships and overlapping exercise subgroups with small sample sizes (such as balance at high rigor, $n = 22$), we used a 250-tree Random Forest regressor for continuous `next_day_fatigue_score` and standardized Logistic Regression for multi-class `sleep_debt_category` (Cells 18, 22).
+    In order to test how strongly controllable pre-bedtime behaviors and LLM-generated features predict next-day fatigue and sleep debt, we grouped predictors into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP`, held out a 25% test set, and benchmarked all models against a naive baseline that always predicts the training mean fatigue score or majority sleep-debt class (Cells 21, 23, 24). Because EDA revealed nonlinear relationships and overlapping exercise subgroups with small sample sizes (such as balance at high rigor, $n = 22$), we used a 250-tree Random Forest regressor for continuous `next_day_fatigue_score` and standardized Logistic Regression for multi-class `sleep_debt_category` (Cells 18, 22).
 
-    **Controllable Choices and Activity**
+    **Controllable Choices & Activity**
 
-    Using only daytime activity and evening choices (`CHOICES + ACTIVITY`), our Random Forest explains 0.317 of test variance in next-day fatigue with a mean absolute error of 0.624 fatigue points, improving substantially over the constant-mean baseline, while Logistic Regression classifies `sleep_debt_category` at 0.539 test accuracy (Cells 24, 25, 26, 35). Translated into actionable fatigue points via linear regression, adding 60 minutes of pre-bedtime screen time increases predicted fatigue by +0.53 points, consuming 100 mg of caffeine adds +0.31 points, delaying bedtime by one hour adds +0.13 points, and enabling a blue-light filter reduces fatigue by -0.29 points (Cell 40). Adding `DEMOGRAPHICS` raises Random Forest fatigue $R^2$ to 0.447 (lowering MAE to 0.560 fatigue points) and yields 0.538 sleep-debt classification accuracy, showing that age, chronotype, and occupation account for roughly an additional 13 percentage points of fatigue variance beyond evening habits alone (Cells 31, 33, 35).
+    Using only daytime activity and evening choices (`CHOICES + ACTIVITY`), our Random Forest explains 0.317 of test variance in next-day fatigue with a mean absolute error of 0.624 fatigue points, improving substantially over the constant-mean baseline, while Logistic Regression classifies `sleep_debt_category` at 0.539 test accuracy (Cells 24, 25, 26, 35). To create more actionable conclusions, we also ran a linear regression. From it, adding 60 minutes of pre-bedtime screen time increases predicted fatigue by +0.53 points, consuming 100 mg of caffeine adds +0.31 points, delaying bedtime by one hour adds +0.13 points, and enabling a blue-light filter reduces fatigue by -0.29 points (Cell 40). Adding `DEMOGRAPHICS` raises Random Forest fatigue $R^2$ to 0.447 (lowering MAE to 0.560 fatigue points) and yields 0.538 sleep-debt classification accuracy, showing that age, chronotype, and occupation account for roughly an additional 13 percentage points of fatigue variance beyond evening habits alone (Cells 31, 33, 35).
 
-    **Uncovering LLM-Generated Patterns**
+    **Uncovering AI Extension Columns Patterns**
 
-    Before testing predictive lift, we verified whether Claude's three synthetic columns contained coherent structure by comparing grouped summaries against the hidden answer key (Cells 27, 28, 29). All three planted patterns were recoverable: high exercise rigor rises from 0% at 0–10 activity minutes to 77% above 70 minutes, balance exercise climbs from 3% among ages 16–24 to 83% among ages 55+, and mean `sleep_hrv` increases from 43.6 ms at low rigor to 57.6 ms at high rigor while declining with age (Cells 27, 28, 29).
+    Before testing predictive potential, we verified whether Claude's three synthetic columns contained coherent structure by comparing grouped summaries against the hidden answer key (Cells 27, 28, 29). We were able to uncover three planted patterns, which included high exercise rigor rising from 0% at 0–10 activity minutes to 77% above 70 minutes, balance exercise climbing from 3% among ages 16–24 to 83% among ages 55+, and mean `sleep_hrv` increasing from 43.6 ms at low rigor to 57.6 ms at high rigor while declining with age (Cells 27, 28, 29).
 
     **Hypothesis Test on the AI Extension**
 
-    Controlling for `DEMOGRAPHICS`, `ACTIVITY`, and `CHOICES`, adding the LLM-generated exercise features produces virtually zero out-of-sample gain: Random Forest test $R^2$ remains unchanged at 0.447 (MAE 0.560; diff = +0.0004, 95% CI `[-0.0023, 0.0032]`, one-sided $p = 0.3660$), and Logistic Regression sleep-debt accuracy shifts negligibly from 0.538 to 0.541 (diff = +0.0023, 95% CI `[-0.0056, 0.0094]`, $p = 0.2865$) (Cells 30, 31, 32, 33, 34, 35). Because Claude derived `exercise_type` and `exercise_rigor` directly from existing variables like `physical_activity_min` and `age`, the synthetic columns merely repackage signal already present in the baseline dataset rather than adding new predictive information (Cells 11, 34, 35).
+    Controlling for `DEMOGRAPHICS`, `ACTIVITY`, and `CHOICES`, adding the AI-generated exercise features produces virtually zero out-of-sample gain. Random Forest test $R^2$ remains unchanged at 0.447 (MAE 0.560; diff = +0.0004, 95% CI `[-0.0023, 0.0032]`, one-sided $p = 0.3660$), and Logistic Regression sleep-debt accuracy shifts negligibly from 0.538 to 0.541 (diff = +0.0023, 95% CI `[-0.0056, 0.0094]`, $p = 0.2865$) (Cells 30, 31, 32, 33, 34, 35). Because Claude derived `exercise_type` and `exercise_rigor` directly from existing variables like `physical_activity_min` and `age`, the synthetic columns merely repackage signal already present in the baseline dataset rather than adding new predictive information (Cells 11, 34, 35).
     """)
     return
 
@@ -1109,11 +1109,17 @@ def _(mo):
     mo.md(r"""
     <div align="center">
 
-    ## **Limitations**
+    ## **Limitation Discussion**
 
     </div>
 
-    [insert here]
+    Our findings cannot be generalized to real-world sleep physiology because the dataset is synthetic at two levels: the 8,500-row Kaggle baseline was simulated, and Claude generated exercise_type, exercise_rigor, and sleep_hrv by formula from existing columns (Cells 2, 3, 11). Recovering strong patterns (such as sleep_hrv rising from 43.6 ms at low rigor to 57.6 ms at high rigor) only confirms that the LLM can generate a pattern from other information rather than proving real biological effects (Cells 9, 29).
+
+    Additionally, while our motivation considers the interests of college students, our results do not capture college students specifically. Because the sample spans adults aged 16 to 55+ across multiple occupations and Claude linked exercise type heavily to age (such as strength training at 42% for ages 16–24 versus near 0% for ages 55+), averages across the dataset may obscure routines that are specific to students such as irregular sleep schedules or dorm noise/temperature constraints (Cells 21, 28).
+
+    Several assumptions also limit our potential for accurate, reliable conclusions. The dataset only consists of a single night, violating the reality that fatigue and sleep debt accumulate over multiple consecutive nights. It also omits key behavioral confounders, like workout timing relative to bedtime, academic stress, and napping. Furthermore, severe class imbalance in our classification target variable `sleep_debt_category`, where Severe debt appears only 6 times in the test set, caused our classifier without sleep metrics to predict zero Severe cases (Cells 38, 39).
+
+    A skeptical reader would want to see long-term data from wearable devices on real people participating in an expiriment before acting on these habit estimates. With more time and better data, we would collect long-term smartwatch logs and daily pre-bedtime surveys from undergraduate college students to model fatigue changes over time in our target demographic.
     """)
     return
 
