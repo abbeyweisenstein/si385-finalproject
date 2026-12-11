@@ -119,7 +119,7 @@ def _(mo):
 
     Our data is synthetic at two levels. The original dataset is a Kaggle simulation of 8,500 adults with 23 variables, covering evening habits, caffeine, sleep metrics, and two outcomes `next_day_fatigue_score` and `sleep_debt_category.` We then used Claude to add three columns (`exercise_type,` `exercise_rigor,` and `sleep_hrv`), prompting it to ground each value in existing columns. Our findings then describe patterns in simulated data, not real sleep patterns.
 
-    [ADD IN IF THE QUESTION CHANGED & HOW]
+    **[ADD IN IF THE QUESTION CHANGED & HOW]**
     """)
     return
 
@@ -225,8 +225,7 @@ def _(df):
     # Cell _
     # Missing Values Per Column
 
-    print("Missing Values Per Column:")
-    df.isna().sum()
+    print(f"Missing Values Per Column: {df.isna().sum().sum()}")
     return
 
 
@@ -235,7 +234,7 @@ def _(mo):
     mo.md(r"""
     ### Outliers
 
-    I used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physical activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
+    We used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physical activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
 
     Since both of these datasets were generated, one a simulation and one with an AI tool, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
     """)
@@ -370,6 +369,15 @@ def _(df, kaggle_df, pd):
     ], axis=1)
 
     pd.concat([ai_num, kaggle_num], axis=1).corr().loc[kaggle_num.columns, ai_num.columns].round(2)
+    return
+
+
+@app.cell
+def _(df):
+    # Cell _
+    # AI Cols Based on Kaggle Cols?
+
+    df.groupby("exercise_rigor")["physical_activity_min"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
     return
 
 
@@ -547,6 +555,29 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     ---
+    ## EDA Wrap-Up:
+
+    **Distributions and Missingness.** The merged dataset has 8,500 rows and 27 columns, and no column has missing values, so there was nothing to impute and no missingness pattern to test. Both the Kaggle data and the generated columns are simulated, so this completeness reflects how the data were made. Our outcome, next-day fatigue, has a mean of 4.55 (SD 0.95). The generated variables are uneven. Exercise type is 32% aerobic, 31% strength, 26% flexibility, and 11% balance. Rigor is 40% low, 37% moderate, and 23% high. Sleep HRV is moderately right-skewed (mean 48.8 ms, median 47.3).
+
+    **Outliers.** Boxplots and the 1.5 x IQR rule flagged 67 fatigue scores, 121 HRV values, and 405 physical activity values. The activity outliers are plausible, since sessions over about 93 minutes are less common but not impossible, and the HRV outliers come from a skewed distribution. We cannot check any of them against real behavior, and being flagged does not make a value an error, so we kept all of them.
+
+    **Bedtime wraps at midnight.** In `bedtime_hour`, 0.06 means 00:04 but sits numerically next to 23.9, which distorts any correlation or model. We created `bedtime_hour_adj` (Cell 4) by adding 24 to values below 12, dropped the raw column from the correlation matrix, and used the adjusted version in every model.
+
+    **What surprised us.**
+    1. The generated columns are not independent of the Kaggle data. `exercise_rigor` tracks `physical_activity_min` (r=0.66), and `sleep_hrv` correlates with deep sleep (0.50), sleep efficiency (0.45), age (-0.37), and caffeine intake (-0.36). Claude built them from existing columns, so they add little new information.
+    2. The exercise variables barely relate to fatigue. Mean fatigue ranges only from 4.49 to 4.77 across exercise types and from 4.48 to 4.58 across rigor levels, and rigor correlates with fatigue at -0.04. By contrast, `sleep_hrv` correlates with fatigue at -0.47.
+    3. Type and rigor overlap heavily. Flexibility is mostly low rigor (75%), and strength is mostly moderate or high. Two cells are very small (balance/high, n=22; flexibility/high, n=65), and balance/high has the highest mean fatigue (5.09), but there are too few people to trust.
+
+    **What changed in our analysis.**
+    1. [ADD HERE]
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ---
 
     # Analysis
 
@@ -557,8 +588,8 @@ def _(mo):
     return
 
 
-app._unparsable_cell(
-    r"""
+@app.cell
+def _():
     # Cell _ 
     # Column Categories
 
@@ -589,10 +620,8 @@ app._unparsable_cell(
     SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
             "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
 
+    # return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
     return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
-    """,
-    name="_"
-)
 
 
 @app.cell(hide_code=True)
