@@ -53,7 +53,9 @@ def _():
         RandomForestRegressor,
         StandardScaler,
         make_pipeline,
+        mean_absolute_error,
         mo,
+        np,
         pd,
         plt,
         train_test_split,
@@ -147,7 +149,7 @@ def _(mo):
 @app.cell
 def _(pd):
     # Cell 2
-    # KAGGLE DATASET
+    # KAGGLE DATASET (kaggle_df)
 
     # Import Dataset
     kaggle_df = pd.read_csv("data/sleep_debt_screen_time.csv")
@@ -166,7 +168,7 @@ def _(pd):
 @app.cell
 def _(pd):
     # Cell 3
-    # AI-GENERATED EXTENSION
+    # AI-GENERATED EXTENSION (ai_df)
 
     # Import Dataset
     ai_df = pd.read_csv("data/synthetic_exercise_hrv_columns.csv")
@@ -183,12 +185,15 @@ def _(pd):
 
 
 @app.cell
-def _(ai_df, kaggle_df, pd):
+def _(ai_df, kaggle_df, np, pd):
     # Cell 4
-    # FINALIZED SYNTHETIC DATASET
+    # FINALIZED SYNTHETIC DATASET (df)
 
     # Merge Datasets
     df = pd.merge(kaggle_df, ai_df, on="user_id")
+
+    # Unwrap Bedtime Across Midnight (make hours)
+    df["bedtime_hour_adj"] = np.where(df["bedtime_hour"] < 12, df["bedtime_hour"] + 24, df["bedtime_hour"])
 
     # Shape of the Dataset
     print(f"Dataset Shape: {df.shape[0]} rows, {df.shape[1]} columns\n")
@@ -206,17 +211,88 @@ def _(mo):
     mo.md(r"""
     ## Data Cleaning Discussion
 
-    Since the original dataset is synthetic, and our additional columns are also artificially generated, our exploratory data analysis did not include as much data cleaning as a standard dataset would. As shown in code cells 2 and 3, all columns in both the the original Kaggle dataset and the AI-generated extention show a full 8500 non-null values out of 8500 total records.
+    Since the original dataset is synthetic, and our additional columns are also artificially generated, our exploratory data analysis did not include as much data cleaning as a standard dataset would.
+
+    ### Missing Values
+
+    As shown in code cells 2 and 3, all columns in both the the original Kaggle dataset and the AI-generated extention show a full 8500 non-null values out of 8500 total records.
     """)
     return
 
 
-app._unparsable_cell(
-    r"""
-    df.isna*(.sum())
-    """,
-    name="_"
-)
+@app.cell
+def _(df):
+    # Cell _
+    # Missing Values Per Column
+
+    print("Missing Values Per Column:")
+    df.isna().sum()
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Outliers
+
+    I used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physcial activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
+
+    Since both of these datasets were generated, one a simulation and one with an AI tool, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
+    """)
+    return
+
+
+@app.cell
+def _(df, plt):
+    # Cell _
+    # Outlier Visualizations
+
+    _fig, _axes = plt.subplots(1,3, figsize=(13,4))
+
+    # Fatigue Outliers
+    _axes[0].boxplot(df["next_day_fatigue_score"])
+    _axes[0].set_title("Next-Day Fatigue")
+    _axes[0].set_ylabel("Fatigue Score")
+
+    # Sleep HRV Outliers
+    _axes[1].boxplot(df["sleep_hrv"])
+    _axes[1].set_title("Sleep HRV")
+    _axes[1].set_ylabel("HRV (ms)")
+
+    # Physical Activity Outliers
+    _axes[2].boxplot(df["physical_activity_min"])
+    _axes[2].set_title("Physical Activity")
+    _axes[2].set_ylabel("Minutes")
+
+    plt.tight_layout()
+    _fig
+    return
+
+
+@app.cell
+def _(df):
+    # Cell _
+    # Outlier Counts
+
+    for _col in ["next_day_fatigue_score", "sleep_hrv", "physical_activity_min"]:
+        _q1 = df[_col].quantile(0.25)
+        _q3 = df[_col].quantile(0.75)
+        _iqr = _q3 - _q1
+
+        _lower = _q1 - 1.5 * _iqr
+        _upper = _q3 + 1.5 * _iqr
+
+        _outliers = df[(df[_col] < _lower) | (df[_col] > _upper)]
+
+        print(_col)
+
+        print(f"Lower Bound: {round(_lower, 2)}")
+        print(f"Upper Bound: {round(_upper, 2)}")
+
+        print(f"Number of Outliers: {len(_outliers)}")
+        print(f"Percentage: {round(len(_outliers) / len(df) * 100, 2)}%")
+        print()
+    return
 
 
 @app.cell(hide_code=True)
@@ -228,17 +304,11 @@ def _(mo):
 
 
 @app.cell
-def _():
-    return
-
-
-@app.cell
 def _(ai_df):
     # Cell _
     # sleep_hrv Summary
 
-    print("sleep_hrv Summary")
-    print()
+    print("sleep_hrv Summary:")
     ai_df["sleep_hrv"].describe().round(1)
     return
 
@@ -248,7 +318,7 @@ def _(ai_df):
     # Cell _
     # sleep_hrv Summary by Rigor
 
-    print("sleep_hrv Summary by Exercise Rigor")
+    print("sleep_hrv Summary by Exercise Rigor:")
     ai_df.groupby("exercise_rigor")["sleep_hrv"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
     return
 
@@ -256,7 +326,7 @@ def _(ai_df):
 @app.cell
 def _(ai_df, plt):
     # Cell _
-    # Visualizations
+    # AI-Generated Dataset Visualizations
 
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.5))
 
@@ -284,7 +354,7 @@ def _(df, kaggle_df, pd):
     # Cell _
     # Correlation Matrix (Kaggle Cols & AI-Generated Cols)
 
-    print("Correlations Between Kaggle Columns & AI-Generated Columns")
+    print("Correlations Between Kaggle Columns & AI-Generated Columns:")
 
     # Kaggle Numeric Columns 
     # bedtime_hour dropped: it wraps at midnight, so correlations would be warped
@@ -333,16 +403,11 @@ def _(mo):
 
 
 @app.cell
-def _():
-    return
-
-
-@app.cell
 def _(df):
     # Cell _ 
-    #Next-Day Fatigue Summary
+    # Next-Day Fatigue Summary
 
-    print("Next-Day Fatigue Summary")
+    print("Next-Day Fatigue Summary:")
     df["next_day_fatigue_score"].describe().round(2)
     return
 
@@ -350,9 +415,9 @@ def _(df):
 @app.cell
 def _(df):
     # Cell _
-    #Fatigue Summary by Exercise Type
+    # Fatigue Summary by Exercise Type
 
-    print("Fatigue Summary by Exercise Type")
+    print("Fatigue Summary by Exercise Type:")
 
     df.groupby("exercise_type")["next_day_fatigue_score"].agg(
         ["count", "mean", "median", "std"]
@@ -363,9 +428,9 @@ def _(df):
 @app.cell
 def _(df):
     # Cell _ 
-    #Fatigue Summary by Exercise Rigor
+    # Fatigue Summary by Exercise Rigor
 
-    print("Fatigue Summary by Exercise Rigor")
+    print("Fatigue Summary by Exercise Rigor:")
 
     df.groupby("exercise_rigor")["next_day_fatigue_score"].agg(
         ["count", "mean", "median", "std"]
@@ -376,12 +441,11 @@ def _(df):
 @app.cell
 def _(df):
     # Cell _
-    #Correlation Between Sleep HRV and Fatigue 
+    # Correlation Between Sleep HRV and Fatigue 
 
-    print("Correlation Between Sleep HRV and Fatigue")
+    print("Correlation Between Sleep HRV and Fatigue:")
 
     df[["sleep_hrv", "next_day_fatigue_score"]].corr().round(2)
-
     return
 
 
@@ -434,120 +498,48 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Outliers
-    """)
-    return
-
-
-@app.cell
-def _(df, plt):
-    # Cell _
-    # Outliers
-
-    _fig, _axes = plt.subplots(1,3, figsize=(13,4))
-
-    #Fatigue outliers
-    _axes[0].boxplot(df["next_day_fatigue_score"])
-    _axes[0].set_title("Next-Day Fatigue")
-    _axes[0].set_ylabel("Fatigue Score")
-
-    #Sleep HRV outliers
-    _axes[1].boxplot(df["sleep_hrv"])
-    _axes[1].set_title("Sleep HRV")
-    _axes[1].set_ylabel("HRV (ms)")
-
-    #Physical Activity outliers
-    _axes[2].boxplot(df["physical_activity_min"])
-    _axes[2].set_title("Physical Activity")
-    _axes[2].set_ylabel("Minutes")
-
-    plt.tight_layout()
-    _fig
-    return
-
-
-@app.cell
-def _(df):
-    # Counts
-
-    for _col in ["next_day_fatigue_score", "sleep_hrv", "physical_activity_min"]:
-        _q1 = df[_col].quantile(0.25)
-        _q3 = df[_col].quantile(0.75)
-        _iqr = _q3 - _q1
-
-        _lower = _q1 - 1.5 * _iqr
-        _upper = _q3 + 1.5 * _iqr
-
-        _outliers = df[(df[_col] < _lower) | (df[_col] > _upper)]
-
-        print(_col)
-
-        print("Lower bound:" , round(_lower, 2))
-        print("Upper bound:", round(_upper, 2))
-
-
-        #Outlier count
-        print("Number of outliers:", len(_outliers))
-        print("Percentage:", round(len(_outliers) / len(df) * 100, 2), "%")
-        print()
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    I used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physcial activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
-
-    Since both of these datasets were generated, one a simulation and one with an AI tool, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     ## Group and Aggregate
     """)
     return
 
 
 @app.cell
-def _():
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
- 
-    """)
-    return
-
-
-@app.cell
 def _(df, pd):
+    # Cell _
+    # Exercise Type & Rigor
+
     pd.crosstab(df['exercise_type'], df['exercise_rigor'], margins=True)
     return
 
 
 @app.cell
 def _(df):
+    # Cell _
+    # Grouping Fatigue Score by Exercise Type & Rigor
+
+    print("Fatigue Score by Exercise Type:")
     print(df.groupby('exercise_type')['next_day_fatigue_score'].agg(['count', 'mean', 'std']).round(2))
+    print()
+    print("Fatigue Score by Exercise Rigor:")
     print(df.groupby('exercise_rigor')['next_day_fatigue_score'].agg(['count', 'mean', 'std']).round(2))
     return
 
 
 @app.cell
 def _(df):
+    # Cell _
+    # Pivot Table
+
     df.pivot_table(index="exercise_type", columns="exercise_rigor", values="next_day_fatigue_score", aggfunc="mean").round(2)
     return
 
 
 @app.cell
 def _(df):
-    # Cell 9
+    # Cell _
     # Benchmark: Fatigue by Sleep Debt Category
 
+    print("Fatigue by Sleep Debt Category:")
     df.groupby("sleep_debt_category")["next_day_fatigue_score"].agg(["count", "mean", "std"]).round(2)
     return
 
@@ -574,125 +566,194 @@ def _(mo):
     return
 
 
+@app.cell
+def _():
+    # Cell _ 
+    # Column Categories
+
+    # Inspecting All Columns 
+    # df.columns
+
+    # Target Columns
+    TARGETS = ["next_day_fatigue_score", "sleep_debt_category"]
+
+    # AI Dataset Extension Columns
+    AI_COLS = ["exercise_type", "exercise_rigor", "sleep_hrv"]
+
+    # Sets of (numeric cols list, categorical cols list)
+
+    # Demographic Columns
+    DEMOGRAPHICS = (["age"], ["gender", "chronotype", "occupation"])
+
+    # Exercise Columns
+    ACTIVITY = (["physical_activity_min"], ["exercise_type", "exercise_rigor"])
+
+    # Nighttime Behavior & Choices Columns
+    CHOICES = (["bedtime_hour_adj", "screen_time_before_bed_min", "screen_brightness_pct",
+         "blue_light_filter_on", "caffeine_intake_mg", "caffeine_last_hour",
+         "room_temperature_f", "ambient_noise_db"],
+        ["primary_app_category"])
+
+    # Sleep Info Columns 
+    SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
+            "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
+
+    return AI_COLS, CHOICES
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Regression
+    ## Regression & Classification Models
     """)
     return
 
 
 @app.cell
-def _(df):
-    df.columns
-    return
-
-
-@app.cell
 def _(
+    AI_COLS,
     ColumnTransformer,
     LogisticRegression,
     OneHotEncoder,
     RandomForestRegressor,
     StandardScaler,
     make_pipeline,
+    mean_absolute_error,
 ):
     # Cell _
+    # 
 
-    # [put more cells and markdown here for the regression]
-    # random forest & either ols or knn 
+    # Merge Column Groups Chosen
+    # include_ai=False Removes AI Extension Cols
+    def build_features(groups, include_ai=True):
+    
+        numeric = [c for g in groups for c in g[0]]
+        categorical = [c for g in groups for c in g[1]]
 
- 
-    # exclude next_day_fatigue_score, sleep_debt_category,
-
-    _numeric = ['age', 'bedtime_hour', 'screen_time_before_bed_min',
-                'screen_brightness_pct', 'blue_light_filter_on', 'caffeine_intake_mg',
-                'caffeine_last_hour', 'physical_activity_min', 'room_temperature_f',
-                'ambient_noise_db', 'sleep_onset_latency_min', 'total_sleep_hours',
-                'rem_sleep_pct', 'deep_sleep_pct', 'awakenings_count']
-    _categorical = ['gender', 'chronotype', 'occupation', 'primary_app_category']
-
-    standard_features = _numeric, _categorical
-    full_features = _numeric + ['sleep_hrv'], _categorical + ['exercise_type', 'exercise_rigor']
-
-    cols = _numeric + _categorical
-    full_cols = _numeric + ['sleep_hrv'] + _categorical + ['exercise_type', 'exercise_rigor']
-
-    def prepare(numeric_step, numeric, categorical):
-        return ColumnTransformer([('numeric', numeric_step, numeric),
-                                  ('categorical', OneHotEncoder(handle_unknown='ignore'),
-                                   categorical)], verbose_feature_names_out=False)
+        if not include_ai:
+            numeric = [c for c in numeric if c not in AI_COLS]
+            categorical = [c for c in categorical if c not in AI_COLS]
+    
+        return numeric, categorical
 
 
-    def pipeline(data, feature_set, target, method):
-        numeric, categorical = feature_set
-        if method == 'rfr':
-            step = 'passthrough'
-            function = RandomForestRegressor(n_estimators=250, random_state=0)
-        elif method == 'lgr':
-            step = StandardScaler()
-            function = LogisticRegression(max_iter=2000)
-        model = make_pipeline(prepare(step, numeric, categorical), function)
-        return model.fit(data[numeric + categorical], data[target])
+    # Train Model On Chosen Cols
+    # Returns Fitted Model
+    def pipeline(data, groups, target, model_type, include_ai=True):
+    
+        numeric, categorical = build_features(groups, include_ai)
+
+        if model_type == 'regression':
+            scaler, estimator = 'passthrough', RandomForestRegressor(n_estimators=250, random_state=0, n_jobs=-1)
+        else:
+            scaler, estimator = StandardScaler(), LogisticRegression(max_iter=2000)
+
+        preprocess = ColumnTransformer([
+            ('numeric', scaler, numeric),
+            ('categorical', OneHotEncoder(handle_unknown='ignore'), categorical),
+        ], verbose_feature_names_out=False)
+
+        return make_pipeline(preprocess, estimator).fit(data[numeric + categorical], data[target])
 
 
-    return cols, full_cols, full_features, pipeline, standard_features
+    # Score a Fitted Model on the Test Set
+    def evaluate(model, test, target, model_type):
+    
+        X_test = test[model.feature_names_in_] 
+        out = {'n features': len(model.feature_names_in_)}
+
+        if model_type == 'regression':
+            out['R2'] = round(model.score(X_test, test[target]), 3)
+            out['MAE (fatigue pts)'] = round(mean_absolute_error(test[target], model.predict(X_test)), 3)
+        else:
+            out['accuracy'] = round(model.score(X_test, test[target]), 3)
+
+        return out
+
+    return evaluate, pipeline
 
 
-@app.cell
-def _(df, full_features, pipeline, standard_features, train_test_split):
-    # rfr regressions
-    # target: next_day_fatigue_score
-
-    df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True, random_state=0)
-    standard_rfr = pipeline(df_train, standard_features, 'next_day_fatigue_score', 'rfr')
-    standard_rfr_predict = standard_rfr.predict(df_test)
-
-    full_rfr = pipeline(df_train, full_features, 'next_day_fatigue_score', 'rfr')
-    full_rfr_predict = full_rfr.predict(df_test)
-
-
-    return df_test, df_train, full_rfr, standard_rfr
-
-
-@app.cell
-def _(cols, df_test, full_cols, full_rfr, standard_rfr):
-    standard_rfr.score(df_test[cols], df_test['next_day_fatigue_score']), full_rfr.score(df_test[full_cols], df_test['next_day_fatigue_score'])
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Train/Test Split
+    """)
     return
 
 
 @app.cell
-def _(df_test, df_train, full_features, pipeline, standard_features):
-    standard_lgr = pipeline(df_train, standard_features, 'sleep_debt_category', 'lgr')
-    standard_lgr_predict = standard_lgr.predict(df_test)
+def _(df, train_test_split):
+    # Cell _
+    # Train/Test Split
+
+    df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True, random_state=0)
+    return df_test, df_train
 
 
-    full_lgr = pipeline(df_train, full_features, 'sleep_debt_category', 'lgr')
-    full_lgr_predict = full_lgr.predict(df_test)
-
-    standard_lgr_predict, full_lgr_predict
-    return full_lgr, standard_lgr
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Baseline
+    """)
+    return
 
 
 @app.cell
-def _(cols, df_test, full_cols, full_lgr, standard_lgr):
-    standard_lgr.score(df_test[cols], df_test['sleep_debt_category']), full_lgr.score(df_test[full_cols], df_test['sleep_debt_category'])
+def _(df_test, df_train, mean_absolute_error):
+    # Cell _
+    # Baseline: Always Predict the Training Mean / Most Common Class
+
+    baseline_mae = mean_absolute_error(df_test['next_day_fatigue_score'], [df_train['next_day_fatigue_score'].mean()] * len(df_test))
+    baseline_accuracy = (df_test['sleep_debt_category'] == df_train['sleep_debt_category'].mode()[0]).mean()
+    baseline_mae, baseline_accuracy
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Hypothesis Test
+    ### Regression
+
+    Target Variable: `next_day_fatigue_score`
+
+    Model: Random Forest
     """)
     return
 
 
 @app.cell
-def _():
-    # Cell _ 
+def _(CHOICES, df_test, df_train, evaluate, pipeline):
+    # Cell _
+    # Regression: Choices Only
 
-    # [put more cells and markdown here for the hypothesis test]
+    choices_rfr = pipeline(df_train, [CHOICES], 'next_day_fatigue_score', 'regression')
+    choices_regression_eval = evaluate(choices_rfr, df_test, 'next_day_fatigue_score', 'regression')
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Classification
+
+    Target: `sleep_debt_category`
+
+    Model: Logistic Regression
+    """)
+    return
+
+
+@app.cell
+def _(CHOICES, df_test, df_train, evaluate, pd, pipeline):
+    # Cell _
+    # Classification: Choices Only
+
+    choices_lgr = pipeline(df_train, [CHOICES], 'sleep_debt_category', 'classification')
+    choices_eval = evaluate(choices_lgr, df_test, 'sleep_debt_category', 'classification')
+
+    choices_lgr_predictions = choices_lgr.predict(df_test[choices_lgr.feature_names_in_])
+    pd.crosstab(df_test['sleep_debt_category'], choices_lgr_predictions,
+                rownames=['actual'], colnames=['predicted'])
     return
 
 
@@ -785,14 +846,27 @@ def _(mo):
     return
 
 
-@app.cell
-def _(df):
-    df.columns
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ## Hypothesis Test
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Question:
+    """)
     return
 
 
 @app.cell
 def _():
+    # Cell _ 
+
+    # [put more cells and markdown here for the hypothesis test]
     return
 
 
