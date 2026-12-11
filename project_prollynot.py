@@ -532,18 +532,26 @@ def _(mo):
 
     </div>
 
-    **Distributions and Missingness.** The merged dataset has 8,500 rows and 27 columns, and no column has missing values, so there was nothing to impute and no missingness pattern to test. Both the Kaggle data and the generated columns are simulated, so this completeness reflects how the data were made. Our outcome, next-day fatigue, has a mean of 4.55 (SD 0.95). The generated variables are uneven. Exercise type is 32% aerobic, 31% strength, 26% flexibility, and 11% balance. Rigor is 40% low, 37% moderate, and 23% high. Sleep HRV is moderately right-skewed (mean 48.8 ms, median 47.3).
+    **Distributions and Missingness**
 
-    **Outliers.** Boxplots and the 1.5 x IQR rule flagged 67 fatigue scores, 121 HRV values, and 405 physical activity values. The activity outliers are plausible, since sessions over about 93 minutes are less common but not impossible, and the HRV outliers come from a skewed distribution. We cannot check any of them against real behavior, and being flagged does not make a value an error, so we kept all of them.
+    The merged dataset has 8,500 rows and 27 columns, and no column has missing values, so there was nothing to impute and no missingness pattern to test. Both the Kaggle data and the generated columns are simulated, so this completeness reflects how the data were made. Our outcome, next-day fatigue, has a mean of 4.55 (SD 0.95). The generated variables are uneven. Exercise type is 32% aerobic, 31% strength, 26% flexibility, and 11% balance. Rigor is 40% low, 37% moderate, and 23% high. Sleep HRV is moderately right-skewed (mean 48.8 ms, median 47.3).
 
-    **Bedtime wraps at midnight.** In `bedtime_hour`, 0.06 means 00:04 but sits numerically next to 23.9, which distorts any correlation or model. We created `bedtime_hour_adj` (Cell 4) by adding 24 to values below 12, dropped the raw column from the correlation matrix, and used the adjusted version in every model.
+    **Outliers**
 
-    **What surprised us.**
+    Boxplots and the 1.5 x IQR rule flagged 67 fatigue scores, 121 HRV values, and 405 physical activity values. The activity outliers are plausible, since sessions over about 93 minutes are less common but not impossible, and the HRV outliers come from a skewed distribution. We cannot check any of them against real behavior, and being flagged does not make a value an error, so we kept all of them.
+
+    **Bedtime wraps at midnight**
+
+    In `bedtime_hour`, 0.06 means 00:04 but sits numerically next to 23.9, which distorts any correlation or model. We created `bedtime_hour_adj` (Cell 4) by adding 24 to values below 12, dropped the raw column from the correlation matrix, and used the adjusted version in every model.
+
+    **What surprised us**
+
     1. The generated columns are not independent of the Kaggle data. `exercise_rigor` tracks `physical_activity_min` (r=0.66), and `sleep_hrv` correlates with deep sleep (0.50), sleep efficiency (0.45), age (-0.37), and caffeine intake (-0.36). Claude built them from existing columns, so they add little new information.
     2. The exercise variables barely relate to fatigue. Mean fatigue ranges only from 4.49 to 4.77 across exercise types and from 4.48 to 4.58 across rigor levels, and rigor correlates with fatigue at -0.04. By contrast, `sleep_hrv` correlates with fatigue at -0.47.
     3. Type and rigor overlap heavily. Flexibility is mostly low rigor (75%), and strength is mostly moderate or high. Two cells are very small (balance/high, n=22; flexibility/high, n=65), and balance/high has the highest mean fatigue (5.09), but there are too few people to trust.
 
-    **What changed in our analysis.**
+    **What changed in our analysis**
+
     1. **Expanded targets and AI features:** Seeing almost no relationship between the exercise columns and fatigue (r = -0.04), while `sleep_hrv` correlated strongly (r = -0.47), led us to broaden our question to include `sleep_hrv` and `sleep_debt_category` rather than testing exercise columns on fatigue alone.
     2. **Excluded overnight sleep metrics:** Because `sleep_hrv` and existing overnight sleep columns (e.g., `total_sleep_hours`, `deep_sleep_pct`) are closely tied to fatigue and unavailable when someone is making pre-bedtime choices, we separated features into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP` groups—testing models with and without the `SLEEP` and AI extensions to isolate actionable predictors.
     3. **Chose non-linear and regularized models over interaction terms:** Because `exercise_type` and `exercise_rigor` overlap heavily with sparse subgroups (n = 22 for balance/high), we avoided unstable manual interaction terms and used a Random Forest regressor for fatigue alongside regularized Logistic Regression for sleep debt.
@@ -1065,7 +1073,19 @@ def _(mo):
 
     </div>
 
-    [insert here]
+    To test how strongly controllable pre-bedtime behaviors and LLM-generated features predict next-day fatigue and sleep debt, we grouped predictors into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP`, held out a 25% test set, and benchmarked all models against a naive baseline that always predicts the training mean fatigue score or majority sleep-debt class (Cells 21, 23, 24). Because EDA revealed nonlinear relationships and overlapping exercise subgroups with small sample sizes (such as balance at high rigor, $n = 22$), we used a 250-tree Random Forest regressor for continuous `next_day_fatigue_score` and standardized Logistic Regression for multi-class `sleep_debt_category` (Cells 18, 22).
+
+    **Controllable Choices and Activity**
+
+    Using only daytime activity and evening choices (`CHOICES + ACTIVITY`), our Random Forest explains 0.317 of test variance in next-day fatigue with a mean absolute error of 0.624 fatigue points, improving substantially over the constant-mean baseline, while Logistic Regression classifies `sleep_debt_category` at 0.539 test accuracy (Cells 24, 25, 26, 35). Translated into actionable fatigue points via linear regression, adding 60 minutes of pre-bedtime screen time increases predicted fatigue by +0.53 points, consuming 100 mg of caffeine adds +0.31 points, delaying bedtime by one hour adds +0.13 points, and enabling a blue-light filter reduces fatigue by -0.29 points (Cell 40). Adding `DEMOGRAPHICS` raises Random Forest fatigue $R^2$ to 0.447 (lowering MAE to 0.560 fatigue points) and yields 0.538 sleep-debt classification accuracy, showing that age, chronotype, and occupation account for roughly an additional 13 percentage points of fatigue variance beyond evening habits alone (Cells 31, 33, 35).
+
+    **Uncovering LLM-Generated Patterns**
+
+    Before testing predictive lift, we verified whether Claude's three synthetic columns contained coherent structure by comparing grouped summaries against the hidden answer key (Cells 27, 28, 29). All three planted patterns were recoverable: high exercise rigor rises from 0% at 0–10 activity minutes to 77% above 70 minutes, balance exercise climbs from 3% among ages 16–24 to 83% among ages 55+, and mean `sleep_hrv` increases from 43.6 ms at low rigor to 57.6 ms at high rigor while declining with age (Cells 27, 28, 29).
+
+    **Hypothesis Test on the AI Extension**
+
+    Controlling for `DEMOGRAPHICS`, `ACTIVITY`, and `CHOICES`, adding the LLM-generated exercise features produces virtually zero out-of-sample gain: Random Forest test $R^2$ remains unchanged at 0.447 (MAE 0.560; diff = +0.0004, 95% CI `[-0.0023, 0.0032]`, one-sided $p = 0.3660$), and Logistic Regression sleep-debt accuracy shifts negligibly from 0.538 to 0.541 (diff = +0.0023, 95% CI `[-0.0056, 0.0094]`, $p = 0.2865$) (Cells 30, 31, 32, 33, 34, 35). Because Claude derived `exercise_type` and `exercise_rigor` directly from existing variables like `physical_activity_min` and `age`, the synthetic columns merely repackage signal already present in the baseline dataset rather than adding new predictive information (Cells 11, 34, 35).
     """)
     return
 
