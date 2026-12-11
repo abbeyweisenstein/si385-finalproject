@@ -48,6 +48,7 @@ def _():
 
     return (
         ColumnTransformer,
+        LinearRegression,
         LogisticRegression,
         OneHotEncoder,
         RandomForestRegressor,
@@ -100,11 +101,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    # Question and Context
-
-    *~150 words, 20 points*
-
-    *State the question your team set out to answer and say who would care about the answer. A good question names a population, a measurement and a comparison or relationship, and it can come out more than one way. If your question changed after the proposal, please say how and why; a question that narrowed once you saw the data is usually a better one. We will give most marks to a question the data can answer, scoped to what your team could do in six weeks.*
+    # **Question and Context**
 
     ### Question
 
@@ -125,11 +122,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    # Exploratory Data Analysis
-
-    *~400 words, 45 points*
-
-    *Describe the data honestly before you model it. Show the distributions of the variables your question depends on, how much is missing and whether the missingness looks random, and the outliers, with a judgement about whether each is real or an artifact. Please say what surprised you, because that is usually where the analysis should have changed course, and say whether it did. We will give most marks to EDA whose findings change what you do in the analysis, and few marks to a plot of every column with nothing said about any of them. This is not the place for a tour-de-force demonstration of your visualization abilities.*
+    # **Exploratory Data Analysis**
     """)
     return
 
@@ -218,7 +211,7 @@ def _(mo):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 5
     # Missing Values Per Column
 
     print(f"Missing Values Per Column: {df.isna().sum().sum()}")
@@ -239,7 +232,7 @@ def _(mo):
 
 @app.cell
 def _(df, plt):
-    # Cell _
+    # Cell 6
     # Outlier Visualizations
 
     _fig, _axes = plt.subplots(1,3, figsize=(13,4))
@@ -266,7 +259,7 @@ def _(df, plt):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 7
     # Outlier Counts
 
     for _col in ["next_day_fatigue_score", "sleep_hrv", "physical_activity_min"]:
@@ -300,7 +293,7 @@ def _(mo):
 
 @app.cell
 def _(ai_df):
-    # Cell _
+    # Cell 8
     # sleep_hrv Summary
 
     print("sleep_hrv Summary: ")
@@ -310,7 +303,7 @@ def _(ai_df):
 
 @app.cell
 def _(ai_df):
-    # Cell _
+    # Cell 9
     # sleep_hrv Summary by Rigor
 
     print("sleep_hrv Summary by Exercise Rigor: ")
@@ -320,7 +313,7 @@ def _(ai_df):
 
 @app.cell
 def _(ai_df, plt):
-    # Cell _
+    # Cell 10
     # AI-Generated Dataset Visualizations
 
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.5))
@@ -346,7 +339,7 @@ def _(ai_df, plt):
 
 @app.cell
 def _(df, kaggle_df, pd):
-    # Cell _
+    # Cell 11
     # Correlation Matrix (Kaggle Cols & AI-Generated Cols)
 
     print("Correlations Between Kaggle Columns & AI-Generated Columns:")
@@ -370,7 +363,7 @@ def _(df, kaggle_df, pd):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 12
     # AI Cols Based on Kaggle Cols?
 
     df.groupby("exercise_rigor")["physical_activity_min"].agg(["count", "mean", "median"]).round(1).loc[["low", "moderate", "high"]]
@@ -395,7 +388,7 @@ def _(mo):
 
 @app.cell
 def _(df):
-    # Cell _ 
+    # Cell 13
     # Next-Day Fatigue Summary
 
     print("Next-Day Fatigue Summary: ")
@@ -405,7 +398,7 @@ def _(df):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 14
     # Fatigue Summary by Exercise Type
 
     print("Fatigue Summary by Exercise Type: ")
@@ -418,7 +411,7 @@ def _(df):
 
 @app.cell
 def _(df):
-    # Cell _ 
+    # Cell 15
     # Fatigue Summary by Exercise Rigor
 
     print("Fatigue Summary by Exercise Rigor: ")
@@ -431,7 +424,7 @@ def _(df):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 16
     # Correlation Between Sleep HRV and Fatigue 
 
     print("Correlation Between Sleep HRV and Fatigue: ")
@@ -442,7 +435,7 @@ def _(df):
 
 @app.cell
 def _(df, plt):
-    # Cell _
+    # Cell 17
     # Merged Dataset Visualizations
 
     _fig, _axes = plt.subplots(1, 3, figsize=(15,4))
@@ -496,7 +489,7 @@ def _(mo):
 
 @app.cell
 def _(df, pd):
-    # Cell _
+    # Cell 18
     # Exercise Type & Rigor
 
     pd.crosstab(df['exercise_type'], df['exercise_rigor'], margins=True)
@@ -505,7 +498,7 @@ def _(df, pd):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 19
     # Pivot Table
 
     df.pivot_table(index="exercise_type", columns="exercise_rigor", values="next_day_fatigue_score", aggfunc="mean").round(2)
@@ -514,7 +507,7 @@ def _(df):
 
 @app.cell
 def _(df):
-    # Cell _
+    # Cell 20
     # Benchmark: Fatigue by Sleep Debt Category
 
     print("Fatigue by Sleep Debt Category:")
@@ -533,21 +526,32 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ---
-    ## EDA Wrap-Up:
+    <div align="center">
 
-    **Distributions and Missingness.** The merged dataset has 8,500 rows and 27 columns, and no column has missing values, so there was nothing to impute and no missingness pattern to test. Both the Kaggle data and the generated columns are simulated, so this completeness reflects how the data were made. Our outcome, next-day fatigue, has a mean of 4.55 (SD 0.95). The generated variables are uneven. Exercise type is 32% aerobic, 31% strength, 26% flexibility, and 11% balance. Rigor is 40% low, 37% moderate, and 23% high. Sleep HRV is moderately right-skewed (mean 48.8 ms, median 47.3).
+    ## **EDA Conclusions**
 
-    **Outliers.** Boxplots and the 1.5 x IQR rule flagged 67 fatigue scores, 121 HRV values, and 405 physical activity values. The activity outliers are plausible, since sessions over about 93 minutes are less common but not impossible, and the HRV outliers come from a skewed distribution. We cannot check any of them against real behavior, and being flagged does not make a value an error, so we kept all of them.
+    </div>
 
-    **Bedtime wraps at midnight.** In `bedtime_hour`, 0.06 means 00:04 but sits numerically next to 23.9, which distorts any correlation or model. We created `bedtime_hour_adj` (Cell 4) by adding 24 to values below 12, dropped the raw column from the correlation matrix, and used the adjusted version in every model.
+    **Distributions and Missingness**
 
-    **What surprised us.**
+    The merged dataset has 8,500 rows and 27 columns, and no column has missing values, so there was nothing to impute and no missingness pattern to test. Both the Kaggle data and the generated columns are simulated, so this completeness reflects how the data were made. Our outcome, next-day fatigue, has a mean of 4.55 (SD 0.95). The generated variables are uneven. Exercise type is 32% aerobic, 31% strength, 26% flexibility, and 11% balance. Rigor is 40% low, 37% moderate, and 23% high. Sleep HRV is moderately right-skewed (mean 48.8 ms, median 47.3).
+
+    **Outliers**
+
+    Boxplots and the 1.5 x IQR rule flagged 67 fatigue scores, 121 HRV values, and 405 physical activity values. The activity outliers are plausible, since sessions over about 93 minutes are less common but not impossible, and the HRV outliers come from a skewed distribution. We cannot check any of them against real behavior, and being flagged does not make a value an error, so we kept all of them.
+
+    **Bedtime wraps at midnight**
+
+    In `bedtime_hour`, 0.06 means 00:04 but sits numerically next to 23.9, which distorts any correlation or model. We created `bedtime_hour_adj` (Cell 4) by adding 24 to values below 12, dropped the raw column from the correlation matrix, and used the adjusted version in every model.
+
+    **What surprised us**
+
     1. The generated columns are not independent of the Kaggle data. `exercise_rigor` tracks `physical_activity_min` (r=0.66), and `sleep_hrv` correlates with deep sleep (0.50), sleep efficiency (0.45), age (-0.37), and caffeine intake (-0.36). Claude built them from existing columns, so they add little new information.
     2. The exercise variables barely relate to fatigue. Mean fatigue ranges only from 4.49 to 4.77 across exercise types and from 4.48 to 4.58 across rigor levels, and rigor correlates with fatigue at -0.04. By contrast, `sleep_hrv` correlates with fatigue at -0.47.
     3. Type and rigor overlap heavily. Flexibility is mostly low rigor (75%), and strength is mostly moderate or high. Two cells are very small (balance/high, n=22; flexibility/high, n=65), and balance/high has the highest mean fatigue (5.09), but there are too few people to trust.
 
-    **What changed in our analysis.**
+    **What changed in our analysis**
+
     1. **Expanded targets and AI features:** Seeing almost no relationship between the exercise columns and fatigue (r = -0.04), while `sleep_hrv` correlated strongly (r = -0.47), led us to broaden our question to include `sleep_hrv` and `sleep_debt_category` rather than testing exercise columns on fatigue alone.
     2. **Excluded overnight sleep metrics:** Because `sleep_hrv` and existing overnight sleep columns (e.g., `total_sleep_hours`, `deep_sleep_pct`) are closely tied to fatigue and unavailable when someone is making pre-bedtime choices, we separated features into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP` groups—testing models with and without the `SLEEP` and AI extensions to isolate actionable predictors.
     3. **Chose non-linear and regularized models over interaction terms:** Because `exercise_type` and `exercise_rigor` overlap heavily with sparse subgroups (n = 22 for balance/high), we avoided unstable manual interaction terms and used a Random Forest regressor for fatigue alongside regularized Logistic Regression for sleep debt.
@@ -560,18 +564,14 @@ def _(mo):
     mo.md(r"""
     ---
 
-    # Analysis
-
-    *~450 words, 55 points*
-
-    *Carry out at least one inferential or model-based analysis, such as a hypothesis test, a regression, a clustering or a classifier. The method should be the one your question and your data can support, which is not always the most advanced one the course has covered. Check its assumptions, report its results in units a reader can use, and say what the result means for your question. We will give most marks to a method that suits the question, applied correctly, with its output interpreted rather than pasted.*
+    # **Analysis**
     """)
     return
 
 
 @app.cell
 def _():
-    # Cell _ 
+    # Cell 21
     # Column Categories
 
     # Inspecting All Columns 
@@ -601,7 +601,6 @@ def _():
     SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
             "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
 
-    # return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
     return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
 
 
@@ -609,6 +608,14 @@ def _():
 def _(mo):
     mo.md(r"""
     ### Regression & Classification Models
+
+    **Regression**:
+    - Target Variable: `next_day_fatigue_score`
+    - Model: Random Forest
+
+    **Classification**:
+    - Target Variable: `sleep_debt_category`
+    - Model: Logistic Regression
     """)
     return
 
@@ -624,8 +631,8 @@ def _(
     make_pipeline,
     mean_absolute_error,
 ):
-    # Cell _
-    # 
+    # Cell 22
+    # Helper Functions: Feature Builder, Pipeline & Evaluator
 
     # Merge Column Groups Chosen
     # include_ai=False Removes AI Extension Cols
@@ -674,7 +681,7 @@ def _(
 
         return out
 
-    return evaluate, pipeline
+    return build_features, evaluate, pipeline
 
 
 @app.cell(hide_code=True)
@@ -687,7 +694,7 @@ def _(mo):
 
 @app.cell
 def _(df, train_test_split):
-    # Cell _
+    # Cell 23
     # Train/Test Split
 
     df_train, df_test = train_test_split(df, test_size=0.25, shuffle=True, random_state=0)
@@ -704,7 +711,7 @@ def _(mo):
 
 @app.cell
 def _(df_test, df_train, mean_absolute_error):
-    # Cell _
+    # Cell 24
     # Baseline: Always Predict the Training Mean / Most Common Class
 
     baseline_mae = mean_absolute_error(df_test['next_day_fatigue_score'], [df_train['next_day_fatigue_score'].mean()] * len(df_test))
@@ -719,33 +726,25 @@ def _(mo):
     ### **Regression & Classification (Business Value)**
 
     **Columns Included**: Activity & Choices Columns
-
-    **Regression**:
-    - Target Variable: `next_day_fatigue_score`
-    - Model: Random Forest
-
-    **Classification**:
-    - Target Variable: `sleep_debt_category`
-    - Model: Logistic Regression
     """)
     return
 
 
 @app.cell
 def _(ACTIVITY, CHOICES, df_test, df_train, evaluate, pipeline):
-    # Cell _
+    # Cell 25
     # Regression: Activity & Choices
 
     busval_reg = pipeline(df_train, [ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression')
     busval_reg_eval = evaluate(busval_reg, df_test, 'next_day_fatigue_score', 'regression')
 
     print(busval_reg_eval)
-    return
+    return (busval_reg_eval,)
 
 
 @app.cell
 def _(ACTIVITY, CHOICES, df_test, df_train, evaluate, pd, pipeline):
-    # Cell _
+    # Cell 26
     # Classification: Activity & Choices
 
     busval_class = pipeline(df_train, [ACTIVITY, CHOICES], 'sleep_debt_category', 'classification')
@@ -756,7 +755,7 @@ def _(ACTIVITY, CHOICES, df_test, df_train, evaluate, pd, pipeline):
     busval_class_preds = busval_class.predict(df_test[busval_class.feature_names_in_])
     pd.crosstab(df_test['sleep_debt_category'], busval_class_preds,
                 rownames=['actual'], colnames=['predicted'])
-    return
+    return (busval_class_eval,)
 
 
 @app.cell(hide_code=True)
@@ -769,7 +768,7 @@ def _(mo):
 
 @app.cell
 def _(df, pd):
-    # Cell _
+    # Cell 27
     # Planted Pattern 1: Rigor Tracks Activity Minutes and Type
 
     _mins = pd.cut(df["physical_activity_min"], bins=[-1, 10, 20, 40, 70, float("inf")],
@@ -793,7 +792,7 @@ def _(mo):
 
 @app.cell
 def _(df, pd):
-    # Cell _
+    # Cell 28
     # Planted Pattern 2: Exercise Type Depends on Age
 
     _age = pd.cut(df["age"], bins=[15, 24, 34, 44, 54, 200],
@@ -812,7 +811,7 @@ def _(mo):
 
 @app.cell
 def _(df, pd):
-    # Cell _
+    # Cell 29
     # Planted Pattern 3: sleep_hrv Rises With Rigor and Falls With Age
 
     _age = pd.cut(df["age"], bins=[15, 24, 34, 44, 54, 200],
@@ -859,7 +858,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Question:
+    **Question**: Controlling for demographics, activity, and evening choices, does adding the three LLM-generated columns improve test $R^2$/MAE for fatigue or accuracy for sleep debt?
     """)
     return
 
@@ -882,14 +881,14 @@ def _(mo):
 
 @app.cell
 def _(ACTIVITY, CHOICES, DEMOGRAPHICS, df_test, df_train, evaluate, pipeline):
-    # Cell _
+    # Cell 30
     # Regression: AI Extension Included
 
     ai_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression')
     ai_reg_eval = evaluate(ai_reg, df_test, 'next_day_fatigue_score', 'regression')
 
     print(ai_reg_eval)
-    return
+    return ai_reg, ai_reg_eval
 
 
 @app.cell(hide_code=True)
@@ -902,14 +901,14 @@ def _(mo):
 
 @app.cell
 def _(ACTIVITY, CHOICES, DEMOGRAPHICS, df_test, df_train, evaluate, pipeline):
-    # Cell _
+    # Cell 31
     # Regression: AI Extension Excluded
 
     noai_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression', include_ai=False)
     noai_reg_eval = evaluate(noai_reg, df_test, 'next_day_fatigue_score', 'regression')
 
     print(noai_reg_eval)
-    return
+    return noai_reg, noai_reg_eval
 
 
 @app.cell(hide_code=True)
@@ -931,7 +930,7 @@ def _(
     pd,
     pipeline,
 ):
-    # Cell _
+    # Cell 32
     # Classification: AI Extension Included
 
     ai_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'sleep_debt_category', 'classification')
@@ -942,7 +941,7 @@ def _(
     ai_class_preds = ai_class.predict(df_test[ai_class.feature_names_in_])
     pd.crosstab(df_test['sleep_debt_category'], ai_class_preds,
                 rownames=['actual'], colnames=['predicted'])
-    return
+    return ai_class, ai_class_eval
 
 
 @app.cell(hide_code=True)
@@ -964,7 +963,7 @@ def _(
     pd,
     pipeline,
 ):
-    # Cell _
+    # Cell 33
     # Classification: AI Extension Excluded
 
     noai_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'sleep_debt_category', 'classification', include_ai=False)
@@ -975,6 +974,119 @@ def _(
     noai_class_preds = noai_class.predict(df_test[noai_class.feature_names_in_])
     pd.crosstab(df_test['sleep_debt_category'], noai_class_preds,
                 rownames=['actual'], colnames=['predicted'])
+    return noai_class, noai_class_eval
+
+
+@app.cell
+def _(
+    ai_class,
+    ai_class_eval,
+    ai_reg,
+    ai_reg_eval,
+    df_test,
+    noai_class,
+    noai_class_eval,
+    noai_reg,
+    noai_reg_eval,
+    np,
+    pd,
+):
+    # Cell 34
+    # Hypothesis Test: Paired Bootstrap for +/- AI Extension Improvement
+
+    rng = np.random.default_rng(0)
+    n_boot = 2000
+
+    y_reg = df_test["next_day_fatigue_score"].to_numpy()
+    pred_ai_reg = ai_reg.predict(df_test[ai_reg.feature_names_in_])
+    pred_noai_reg = noai_reg.predict(df_test[noai_reg.feature_names_in_])
+
+    y_cls = df_test["sleep_debt_category"].to_numpy()
+    pred_ai_cls = ai_class.predict(df_test[ai_class.feature_names_in_])
+    pred_noai_cls = noai_class.predict(df_test[noai_class.feature_names_in_])
+
+    r2_diffs, acc_diffs = [], []
+    for _ in range(n_boot):
+        idx = rng.integers(0, len(df_test), len(df_test))
+        ss_tot = np.sum((y_reg[idx] - y_reg[idx].mean()) ** 2)
+        r2_ai = 1 - np.sum((y_reg[idx] - pred_ai_reg[idx]) ** 2) / ss_tot
+        r2_noai = 1 - np.sum((y_reg[idx] - pred_noai_reg[idx]) ** 2) / ss_tot
+        r2_diffs.append(r2_ai - r2_noai)
+        acc_diffs.append((pred_ai_cls[idx] == y_cls[idx]).mean() - (pred_noai_cls[idx] == y_cls[idx]).mean())
+
+    r2_diffs = np.array(r2_diffs)
+    acc_diffs = np.array(acc_diffs)
+
+    pd.DataFrame({
+        "Metric": ["Test R² (Fatigue)", "Test Accuracy (Sleep Debt)"],
+        "Without AI": [noai_reg_eval["R2"], noai_class_eval["accuracy"]],
+        "With AI": [ai_reg_eval["R2"], ai_class_eval["accuracy"]],
+        "Diff (AI - No AI)": [round(r2_diffs.mean(), 4), round(acc_diffs.mean(), 4)],
+        "95% CI": [
+            f"[{np.percentile(r2_diffs, 2.5):.4f}, {np.percentile(r2_diffs, 97.5):.4f}]",
+            f"[{np.percentile(acc_diffs, 2.5):.4f}, {np.percentile(acc_diffs, 97.5):.4f}]",
+        ],
+        "One-sided p-value": [round((r2_diffs <= 0).mean(), 4), round((acc_diffs <= 0).mean(), 4)],
+    })
+    return
+
+
+@app.cell
+def _(
+    ai_class_eval,
+    ai_reg_eval,
+    busval_class_eval,
+    busval_reg_eval,
+    noai_class_eval,
+    noai_reg_eval,
+    pd,
+):
+    # Cell 35
+    # Summary of Primary Analysis Models
+
+    pd.DataFrame({
+        "Business Value (Activity + Choices)": {
+            "Fatigue R2": busval_reg_eval["R2"],
+            "Fatigue MAE (pts)": busval_reg_eval["MAE (fatigue pts)"],
+            "Sleep Debt Accuracy": busval_class_eval["accuracy"],
+        },
+        "(No AI) Demographics + Activity + Choices": {
+            "Fatigue R2": noai_reg_eval["R2"],
+            "Fatigue MAE (pts)": noai_reg_eval["MAE (fatigue pts)"],
+            "Sleep Debt Accuracy": noai_class_eval["accuracy"],
+        },
+        "(With AI) Demographics + Activity + Choices": {
+            "Fatigue R2": ai_reg_eval["R2"],
+            "Fatigue MAE (pts)": ai_reg_eval["MAE (fatigue pts)"],
+            "Sleep Debt Accuracy": ai_class_eval["accuracy"],
+        },
+    }).T
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div align="center">
+
+    ## **Analysis Conclusions**
+
+    </div>
+
+    In order to test how strongly controllable pre-bedtime behaviors and LLM-generated features predict next-day fatigue and sleep debt, we grouped predictors into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP`, held out a 25% test set, and benchmarked all models against a naive baseline that always predicts the training mean fatigue score or majority sleep-debt class (Cells 21, 23, 24). Because EDA revealed nonlinear relationships and overlapping exercise subgroups with small sample sizes (such as balance at high rigor, $n = 22$), we used a 250-tree Random Forest regressor for continuous `next_day_fatigue_score` and standardized Logistic Regression for multi-class `sleep_debt_category` (Cells 18, 22).
+
+    **Controllable Choices & Activity**
+
+    Using only daytime activity and evening choices (`CHOICES + ACTIVITY`), our Random Forest explains 0.317 of test variance in next-day fatigue with a mean absolute error of 0.624 fatigue points, improving substantially over the constant-mean baseline, while Logistic Regression classifies `sleep_debt_category` at 0.539 test accuracy (Cells 24, 25, 26, 35). To create more actionable conclusions, we also ran a linear regression. From it, adding 60 minutes of pre-bedtime screen time increases predicted fatigue by +0.53 points, consuming 100 mg of caffeine adds +0.31 points, delaying bedtime by one hour adds +0.13 points, and enabling a blue-light filter reduces fatigue by -0.29 points (Cell 40). Adding `DEMOGRAPHICS` raises Random Forest fatigue $R^2$ to 0.447 (lowering MAE to 0.560 fatigue points) and yields 0.538 sleep-debt classification accuracy, showing that age, chronotype, and occupation account for roughly an additional 13 percentage points of fatigue variance beyond evening habits alone (Cells 31, 33, 35).
+
+    **Uncovering AI Extension Columns Patterns**
+
+    Before testing predictive potential, we verified whether Claude's three synthetic columns contained coherent structure by comparing grouped summaries against the hidden answer key (Cells 27, 28, 29). We were able to uncover three planted patterns, which included high exercise rigor rising from 0% at 0–10 activity minutes to 77% above 70 minutes, balance exercise climbing from 3% among ages 16–24 to 83% among ages 55+, and mean `sleep_hrv` increasing from 43.6 ms at low rigor to 57.6 ms at high rigor while declining with age (Cells 27, 28, 29).
+
+    **Hypothesis Test on the AI Extension**
+
+    Controlling for `DEMOGRAPHICS`, `ACTIVITY`, and `CHOICES`, adding the AI-generated exercise features produces virtually zero out-of-sample gain. Random Forest test $R^2$ remains unchanged at 0.447 (MAE 0.560; diff = +0.0004, 95% CI `[-0.0023, 0.0032]`, one-sided $p = 0.3660$), and Logistic Regression sleep-debt accuracy shifts negligibly from 0.538 to 0.541 (diff = +0.0023, 95% CI `[-0.0056, 0.0094]`, $p = 0.2865$) (Cells 30, 31, 32, 33, 34, 35). Because Claude derived `exercise_type` and `exercise_rigor` directly from existing variables like `physical_activity_min` and `age`, the synthetic columns merely repackage signal already present in the baseline dataset rather than adding new predictive information (Cells 11, 34, 35).
+    """)
     return
 
 
@@ -983,7 +1095,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    # Limitations
+    # **Limitations**
 
     *~250 words, 30 points*
 
@@ -995,9 +1107,29 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    <div align="center">
+
+    ## **Limitation Discussion**
+
+    </div>
+
+    Our findings cannot be generalized to real-world sleep physiology because the dataset is synthetic at two levels: the 8,500-row Kaggle baseline was simulated, and Claude generated exercise_type, exercise_rigor, and sleep_hrv by formula from existing columns (Cells 2, 3, 11). Recovering strong patterns (such as sleep_hrv rising from 43.6 ms at low rigor to 57.6 ms at high rigor) only confirms that the LLM can generate a pattern from other information rather than proving real biological effects (Cells 9, 29).
+
+    Additionally, while our motivation considers the interests of college students, our results do not capture college students specifically. Because the sample spans adults aged 16 to 55+ across multiple occupations and Claude linked exercise type heavily to age (such as strength training at 42% for ages 16–24 versus near 0% for ages 55+), averages across the dataset may obscure routines that are specific to students such as irregular sleep schedules or dorm noise/temperature constraints (Cells 21, 28).
+
+    Several assumptions also limit our potential for accurate, reliable conclusions. The dataset only consists of a single night, violating the reality that fatigue and sleep debt accumulate over multiple consecutive nights. It also omits key behavioral confounders, like workout timing relative to bedtime, academic stress, and napping. Furthermore, severe class imbalance in our classification target variable `sleep_debt_category`, where Severe debt appears only 6 times in the test set, caused our classifier without sleep metrics to predict zero Severe cases (Cells 38, 39).
+
+    A skeptical reader would want to see long-term data from wearable devices on real people participating in an expiriment before acting on these habit estimates. With more time and better data, we would collect long-term smartwatch logs and daily pre-bedtime surveys from undergraduate college students to model fatigue changes over time in our target demographic.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     ---
 
-    # Decision We Would Defend
+    # **Decision We Would Defend**
 
     *~250 words, 30 points*
 
@@ -1033,7 +1165,7 @@ def _(
     evaluate,
     pipeline,
 ):
-    # Cell _
+    # Cell 36
     # Regression: Sleep Info Included
 
     sleep_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES, SLEEP], 'next_day_fatigue_score', 'regression')
@@ -1053,7 +1185,7 @@ def _(mo):
 
 @app.cell
 def _(ACTIVITY, CHOICES, DEMOGRAPHICS, df_test, df_train, evaluate, pipeline):
-    # Cell _
+    # Cell 37
     # Regression: Sleep Info Excluded
 
     nosleep_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression')
@@ -1083,7 +1215,7 @@ def _(
     pd,
     pipeline,
 ):
-    # Cell _
+    # Cell 38
     # Classification: Sleep Info Included
 
     sleep_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES, SLEEP], 'sleep_debt_category', 'classification')
@@ -1116,7 +1248,7 @@ def _(
     pd,
     pipeline,
 ):
-    # Cell _
+    # Cell 39
     # Classification: Sleep Info Excluded
 
     nosleep_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'sleep_debt_category', 'classification')
@@ -1127,6 +1259,84 @@ def _(
     nosleep_class_preds = nosleep_class.predict(df_test[nosleep_class.feature_names_in_])
     pd.crosstab(df_test['sleep_debt_category'], nosleep_class_preds,
                 rownames=['actual'], colnames=['predicted'])
+    return
+
+
+@app.cell
+def _(
+    ACTIVITY,
+    CHOICES,
+    ColumnTransformer,
+    DEMOGRAPHICS,
+    LinearRegression,
+    OneHotEncoder,
+    SLEEP,
+    build_features,
+    df_test,
+    df_train,
+    make_pipeline,
+    pd,
+):
+    # Cell 40
+    # Habit Effects in Fatigue Points (+/- Sleep Info)
+
+    def linear_coefficients(groups, include_ai=False):
+        numeric, categorical = build_features(groups, include_ai)
+        model = make_pipeline(
+            ColumnTransformer([
+                ("numeric", "passthrough", numeric),
+                ("categorical", OneHotEncoder(drop="first"), categorical),
+            ], verbose_feature_names_out=False),
+            LinearRegression(),
+        ).fit(df_train[numeric + categorical], df_train["next_day_fatigue_score"])
+    
+        coef = pd.Series(model[-1].coef_, index=model[0].get_feature_names_out())
+        return {
+            "Test R2": round(model.score(df_test[numeric + categorical], df_test["next_day_fatigue_score"]), 3),
+            "+60 min screen time": round(coef["screen_time_before_bed_min"] * 60, 2),
+            "+100 mg caffeine": round(coef["caffeine_intake_mg"] * 100, 2),
+            "Blue-light filter on": round(coef["blue_light_filter_on"], 2),
+            "+1 hr later bedtime": round(coef["bedtime_hour_adj"], 2),
+        }
+
+    pd.DataFrame({
+        "Choices + Activity (Business Value)": linear_coefficients([CHOICES, ACTIVITY]),
+        "Demographics + Activity + Choices": linear_coefficients([DEMOGRAPHICS, ACTIVITY, CHOICES]),
+        "Same, with Sleep Info Added": linear_coefficients([DEMOGRAPHICS, ACTIVITY, CHOICES, SLEEP]),
+    }).T
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    <div align="center">
+
+    ## **Decision We'd Defend**
+
+    </div>
+
+    [insert here]
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ---
+
+    ### AI Disclosure
+
+    **Tool Used**: Claude
+
+    **Usage**:
+    - **key point**: details
+
+    generating some code, especially repetitive or generating better ways to display information effectively
+
+    **Output Verification**:
+    """)
     return
 
 
