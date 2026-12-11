@@ -597,7 +597,6 @@ def _():
     # Sleep Info Columns 
     SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
             "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
-
     return AI_COLS, CHOICES
 
 
@@ -626,21 +625,21 @@ def _(
     # Merge Column Groups Chosen
     # include_ai=False Removes AI Extension Cols
     def build_features(groups, include_ai=True):
-    
+
         numeric = [c for g in groups for c in g[0]]
         categorical = [c for g in groups for c in g[1]]
 
         if not include_ai:
             numeric = [c for c in numeric if c not in AI_COLS]
             categorical = [c for c in categorical if c not in AI_COLS]
-    
+
         return numeric, categorical
 
 
     # Train Model On Chosen Cols
     # Returns Fitted Model
     def pipeline(data, groups, target, model_type, include_ai=True):
-    
+
         numeric, categorical = build_features(groups, include_ai)
 
         if model_type == 'regression':
@@ -658,7 +657,7 @@ def _(
 
     # Score a Fitted Model on the Test Set
     def evaluate(model, test, target, model_type):
-    
+
         X_test = test[model.feature_names_in_] 
         out = {'n features': len(model.feature_names_in_)}
 
