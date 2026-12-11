@@ -108,18 +108,14 @@ def _(mo):
 
     ### Question
 
-    Does adding the LLM-generated exercise variables (`exercise_type` and `exercise_rigor`) improve the model, and by how many fatigue points?
-
-    [EDIT?]
+    Among simulated adults, how much do modifiable pre-bedtime choices and physical activity explain next-day fatigue (`next_day_fatigue_score`) and sleep debt (`sleep_debt_category`), and does extending the dataset with LLM-generated exercise and physiological features (`exercise_type`, `exercise_rigor`, `sleep_hrv`) measurably improve those predictions?
 
 
     ### Context
 
     Fatigue is often blamed on hours slept, but the habits around bedtime may matter too. College students balancing coursework and late-night screen use would care which of these habits matter most, since they could change them without giving up their digital lives. Also, people increasingly use LLMs to generate or extend datasets, and it is worth knowing whether generated columns add value or only reiterate what the data already contained.
 
-    Our data is synthetic at two levels. The original dataset is a Kaggle simulation of 8,500 adults with 23 variables, covering evening habits, caffeine, sleep metrics, and two outcomes `next_day_fatigue_score` and `sleep_debt_category.` We then used Claude to add three columns (`exercise_type,` `exercise_rigor,` and `sleep_hrv`), prompting it to ground each value in existing columns. Our findings then describe patterns in simulated data, not real sleep patterns.
-
-    **[ADD IN IF THE QUESTION CHANGED & HOW]**
+    Our data is synthetic at two levels. The original dataset is a Kaggle simulation of 8,500 adults with 23 variables, covering evening habits, caffeine, sleep metrics, and two outcomes `next_day_fatigue_score` and `sleep_debt_category.` We then used Claude to add three columns (`exercise_type,` `exercise_rigor,` and `sleep_hrv`), prompting it to ground each value in existing columns. Our findings then describe patterns in simulated data, not real sleep patterns. After exploring the data, we expanded our proposal question beyond `next_day_fatigue_score` and the exercise columns to include `sleep_debt_category` and `sleep_hrv`, while explicitly excluding overnight sleep metrics (such as `total_sleep_hours` and `sleep_efficiency_pct`) from our models so predictions rely strictly on controllable daytime and evening choices.
     """)
     return
 
@@ -569,7 +565,9 @@ def _(mo):
     3. Type and rigor overlap heavily. Flexibility is mostly low rigor (75%), and strength is mostly moderate or high. Two cells are very small (balance/high, n=22; flexibility/high, n=65), and balance/high has the highest mean fatigue (5.09), but there are too few people to trust.
 
     **What changed in our analysis.**
-    1. [ADD HERE]
+    1. **Expanded targets and AI features:** Seeing almost no relationship between the exercise columns and fatigue (r = -0.04), while `sleep_hrv` correlated strongly (r = -0.47), led us to broaden our question to include `sleep_hrv` and `sleep_debt_category` rather than testing exercise columns on fatigue alone.
+    2. **Excluded overnight sleep metrics:** Because `sleep_hrv` and existing overnight sleep columns (e.g., `total_sleep_hours`, `deep_sleep_pct`) are closely tied to fatigue and unavailable when someone is making pre-bedtime choices, we separated features into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP` groups—testing models with and without the `SLEEP` and AI extensions to isolate actionable predictors.
+    3. **Chose non-linear and regularized models over interaction terms:** Because `exercise_type` and `exercise_rigor` overlap heavily with sparse subgroups ($n = 22$ for balance/high), we avoided unstable manual interaction terms and used a Random Forest regressor for fatigue alongside regularized Logistic Regression for sleep debt.
     """)
     return
 
