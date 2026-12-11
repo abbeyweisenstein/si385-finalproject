@@ -211,7 +211,7 @@ def _(mo):
 
     ### Missing Values
 
-    As shown in code cells 2 and 3, all columns in both the the original Kaggle dataset and the AI-generated extention show a full 8500 non-null values out of 8500 total records.
+    As shown in code cells 2 and 3, all columns in both the original Kaggle dataset and the AI-generated extension have no missing values.
     """)
     return
 
@@ -230,9 +230,9 @@ def _(mo):
     mo.md(r"""
     ### Outliers
 
-    We used boxplots and the interquartile range to identify outlifers. By doing this, it appears there are 67 outliers (0.79%) for next-day fatigue, 121 outliers (1.42%) for sleep HRV, and 405 outliers (4.76%) for physical activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, for example, isn't exactly out of the ordinary.
+    We used boxplots and the interquartile range to identify outliers. By doing this, it appears there are 67 outliers for next-day fatigue, 121 outliers for sleep HRV, and 405 outliers for physical activity. Physical activity had the highest percentage of outliers at 4.76%, but exercising for more than 93 minutes, isn't implausible.
 
-    Since both of these datasets were generated, one a simulation and one with an AI tool, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
+    Since both components of our dataset were generated, it is difficult for us to determine whether the extreme values are demonstrative of realistic behavior or if there were mistakes in the generation process. It is best to retain these observations as just being classified as an outlier doesn't automatically mean there is an error. By choosing to keep these, this allows us to draw conclusions despite knowing that these outliers are here which could give us meaningful insights we would have otherwise lost.
     """)
     return
 
@@ -293,7 +293,7 @@ def _(df):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## AI-Generated Dataset Exploration & Visualizations
+    ### AI-Generated Dataset Exploration & Visualizations
     """)
     return
 
@@ -381,10 +381,6 @@ def _(df):
 def _(mo):
     mo.md(r"""
     Looking at the distributions of our AI-Generated Dataset, `exercise_type` is uneven (aerobic 32%, strength 31%, flexibility 26%, balance 11%), `exercise_rigor` is 40% low, 37% moderate and 23% high, and `sleep_hrv` is right-skewed (mean 48.8 ms, median 47.3). `sleep_hrv` rises with rigor, from 43.6 ms for low to 57.6 for high. The LLM built this pattern in, so it is a designed correlation, not evidence of a real physiological effect.
-
-    **Surprising Discoveries:** Rather than generating randomly, the LLM appears to have derived its new columns from the Kaggle columns. `exercise_rigor` tracks `physical_activity_min` (r = 0.66) and is near zero with the evening behaviors. `sleep_hrv` correlates with deep sleep % (0.50), sleep efficiency (0.45), age (-0.37) and caffeine intake (-0.36). Exercise type tracks age, where strength training is 42% of people aged 25 and under and 0% of those over 55.
-
-    **Analysis Changes:** While we expected the generated columns to add predictive power for fatigue, the exercise rigor correlates only -0.04 with fatigue, so we expect the exercise variables to add little. `sleep_hrv` is the exception (r = -0.47 with fatigue), but it is derived from existing sleep and evening columns, so we will test it with and without them. This influenced us to then widen our question, expanding beyond whether AI-generated data would improve a fatigue model, to include [INCLUDE EXTENSION HERE AFTER NEXT DISUCSSION]
     """)
     return
 
@@ -392,7 +388,7 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Merged Dataset Exploration & Visualizations
+    ### Merged Dataset Exploration & Visualizations
     """)
     return
 
@@ -483,9 +479,9 @@ def _(df, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Across the 8,500 observations, the average next-day fatigue score was 4.55 with a standard deviation of 0.95. Comparing the exercise types, balance exercise had the highest average fatigue score of 4.77 while strength training had the lowest average score of 4.49. It is important to note that these differences between exercise types were fairly small.
+    Across the 8,500 observations, the average next-day fatigue score was 4.55 (SD 0.95). Comparing the exercise types, balance had the highest average fatigue score of 4.77 while strength training had the lowest with a 4.49 mean. It is important to note that these differences between exercise types were fairly small.
 
-    Exercise rigor showed less variation, with only a 0.10 point difference between low and high rigor. Sleep HRV had a moderate negative correlation of -0.47 with fatigue. These findings suggest to us that HRV may be more useful in predicting fatigue levels than the other two AI generated variables. However, despite this, we still need to determine whether these two variables provide additional predictive value to our model in some other way beyond what the original dataset already displays to us.
+    Exercise rigor showed even less variation, with only a 0.10 point difference between low and high rigor. Sleep HRV had a moderate negative correlation of -0.47 with fatigue. These findings suggest to us that HRV may be more useful in predicting fatigue levels than the other two AI generated variables. However, we still need to determine whether these two variables provide additional predictive value to our model beyond what the original dataset already displays.
     """)
     return
 
@@ -504,19 +500,6 @@ def _(df, pd):
     # Exercise Type & Rigor
 
     pd.crosstab(df['exercise_type'], df['exercise_rigor'], margins=True)
-    return
-
-
-@app.cell
-def _(df):
-    # Cell _
-    # Grouping Fatigue Score by Exercise Type & Rigor
-
-    print("Fatigue Score by Exercise Type:")
-    print(df.groupby('exercise_type')['next_day_fatigue_score'].agg(['count', 'mean', 'std']).round(2))
-    print()
-    print("Fatigue Score by Exercise Rigor:")
-    print(df.groupby('exercise_rigor')['next_day_fatigue_score'].agg(['count', 'mean', 'std']).round(2))
     return
 
 
@@ -542,7 +525,7 @@ def _(df):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    The exercise groups are unevenly sized and strongly linked. Strength training skews toward high and moderate rigor, while flexibility and balance skew toward low, and two cells (balance/high, n=22; flexibility/high, n=65) are very small. Mean next-day fatigue differs little across groups: by type it ranges from 4.49 to 4.77 (std ≈ 0.95), and by rigor from 4.48 to 4.58. Balance exercise is highest, but the type-by-rigor pattern is inconsistent and the most extreme cell rests on 22 observations. We will therefore treat type and rigor cautiously because they overlap.
+    The exercise groups are unevenly sized and strongly linked. Strength training skews toward high and moderate rigor, while flexibility and balance skew toward low, and two cells (balance/high, n=22; flexibility/high, n=65) are very small.
     """)
     return
 
@@ -567,7 +550,7 @@ def _(mo):
     **What changed in our analysis.**
     1. **Expanded targets and AI features:** Seeing almost no relationship between the exercise columns and fatigue (r = -0.04), while `sleep_hrv` correlated strongly (r = -0.47), led us to broaden our question to include `sleep_hrv` and `sleep_debt_category` rather than testing exercise columns on fatigue alone.
     2. **Excluded overnight sleep metrics:** Because `sleep_hrv` and existing overnight sleep columns (e.g., `total_sleep_hours`, `deep_sleep_pct`) are closely tied to fatigue and unavailable when someone is making pre-bedtime choices, we separated features into `CHOICES`, `ACTIVITY`, `DEMOGRAPHICS`, and `SLEEP` groups—testing models with and without the `SLEEP` and AI extensions to isolate actionable predictors.
-    3. **Chose non-linear and regularized models over interaction terms:** Because `exercise_type` and `exercise_rigor` overlap heavily with sparse subgroups ($n = 22$ for balance/high), we avoided unstable manual interaction terms and used a Random Forest regressor for fatigue alongside regularized Logistic Regression for sleep debt.
+    3. **Chose non-linear and regularized models over interaction terms:** Because `exercise_type` and `exercise_rigor` overlap heavily with sparse subgroups (n = 22 for balance/high), we avoided unstable manual interaction terms and used a Random Forest regressor for fatigue alongside regularized Logistic Regression for sleep debt.
     """)
     return
 
@@ -625,7 +608,7 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Regression & Classification Models
+    ### Regression & Classification Models
     """)
     return
 
