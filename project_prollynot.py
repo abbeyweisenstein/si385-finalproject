@@ -597,7 +597,12 @@ def _():
     # Sleep Info Columns 
     SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
             "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
+<<<<<<< HEAD
     return AI_COLS, CHOICES
+=======
+
+    return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
+>>>>>>> b58056c7173c535c497bdb508a3222465fdb66be
 
 
 @app.cell(hide_code=True)
@@ -711,47 +716,45 @@ def _(df_test, df_train, mean_absolute_error):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### Regression
+    ### **Regression & Classification (Business Value)**
 
-    Target Variable: `next_day_fatigue_score`
+    **Columns Included**: Activity & Choices Columns
 
-    Model: Random Forest
+    **Regression**:
+    - Target Variable: `next_day_fatigue_score`
+    - Model: Random Forest
+
+    **Classification**:
+    - Target Variable: `sleep_debt_category`
+    - Model: Logistic Regression
     """)
     return
 
 
 @app.cell
-def _(CHOICES, df_test, df_train, evaluate, pipeline):
+def _(ACTIVITY, CHOICES, df_test, df_train, evaluate, pipeline):
     # Cell _
-    # Regression: Choices Only
+    # Regression: Activity & Choices
 
-    choices_rfr = pipeline(df_train, [CHOICES], 'next_day_fatigue_score', 'regression')
-    choices_regression_eval = evaluate(choices_rfr, df_test, 'next_day_fatigue_score', 'regression')
-    return
+    busval_reg = pipeline(df_train, [ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression')
+    busval_reg_eval = evaluate(busval_reg, df_test, 'next_day_fatigue_score', 'regression')
 
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ### Classification
-
-    Target: `sleep_debt_category`
-
-    Model: Logistic Regression
-    """)
+    print(busval_reg_eval)
     return
 
 
 @app.cell
-def _(CHOICES, df_test, df_train, evaluate, pd, pipeline):
+def _(ACTIVITY, CHOICES, df_test, df_train, evaluate, pd, pipeline):
     # Cell _
-    # Classification: Choices Only
+    # Classification: Activity & Choices
 
-    choices_lgr = pipeline(df_train, [CHOICES], 'sleep_debt_category', 'classification')
-    choices_eval = evaluate(choices_lgr, df_test, 'sleep_debt_category', 'classification')
+    busval_class = pipeline(df_train, [ACTIVITY, CHOICES], 'sleep_debt_category', 'classification')
+    busval_class_eval = evaluate(busval_class, df_test, 'sleep_debt_category', 'classification')
 
-    choices_lgr_predictions = choices_lgr.predict(df_test[choices_lgr.feature_names_in_])
-    pd.crosstab(df_test['sleep_debt_category'], choices_lgr_predictions,
+    print(busval_class_eval)
+
+    busval_class_preds = busval_class.predict(df_test[busval_class.feature_names_in_])
+    pd.crosstab(df_test['sleep_debt_category'], busval_class_preds,
                 rownames=['actual'], colnames=['predicted'])
     return
 
@@ -861,11 +864,117 @@ def _(mo):
     return
 
 
-@app.cell
-def _():
-    # Cell _ 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Regression & Classification (+/- AI Extension)
+    """)
+    return
 
-    # [put more cells and markdown here for the hypothesis test]
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Regression: AI Extension Included**
+    """)
+    return
+
+
+@app.cell
+def _(ACTIVITY, CHOICES, DEMOGRAPHICS, df_test, df_train, evaluate, pipeline):
+    # Cell _
+    # Regression: AI Extension Included
+
+    ai_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression')
+    ai_reg_eval = evaluate(ai_reg, df_test, 'next_day_fatigue_score', 'regression')
+
+    print(ai_reg_eval)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Regression: AI Extension Excluded**
+    """)
+    return
+
+
+@app.cell
+def _(ACTIVITY, CHOICES, DEMOGRAPHICS, df_test, df_train, evaluate, pipeline):
+    # Cell _
+    # Regression: AI Extension Excluded
+
+    noai_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression', include_ai=False)
+    noai_reg_eval = evaluate(noai_reg, df_test, 'next_day_fatigue_score', 'regression')
+
+    print(noai_reg_eval)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Classification: AI Extension Included**
+    """)
+    return
+
+
+@app.cell
+def _(
+    ACTIVITY,
+    CHOICES,
+    DEMOGRAPHICS,
+    df_test,
+    df_train,
+    evaluate,
+    pd,
+    pipeline,
+):
+    # Cell _
+    # Classification: AI Extension Included
+
+    ai_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'sleep_debt_category', 'classification')
+    ai_class_eval = evaluate(ai_class, df_test, 'sleep_debt_category', 'classification')
+
+    print(ai_class_eval)
+
+    ai_class_preds = ai_class.predict(df_test[ai_class.feature_names_in_])
+    pd.crosstab(df_test['sleep_debt_category'], ai_class_preds,
+                rownames=['actual'], colnames=['predicted'])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Classification: AI Extension Excluded**
+    """)
+    return
+
+
+@app.cell
+def _(
+    ACTIVITY,
+    CHOICES,
+    DEMOGRAPHICS,
+    df_test,
+    df_train,
+    evaluate,
+    pd,
+    pipeline,
+):
+    # Cell _
+    # Classification: AI Extension Excluded
+
+    noai_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'sleep_debt_category', 'classification', include_ai=False)
+    noai_class_eval = evaluate(noai_class, df_test, 'sleep_debt_category', 'classification')
+
+    print(noai_class_eval)
+
+    noai_class_preds = noai_class.predict(df_test[noai_class.feature_names_in_])
+    pd.crosstab(df_test['sleep_debt_category'], noai_class_preds,
+                rownames=['actual'], colnames=['predicted'])
     return
 
 
@@ -894,6 +1003,130 @@ def _(mo):
 
     *Choose the single analytical decision your team would defend, and the alternative you rejected. Please write this section in the same way as a DoU memo: name the cell where you made the choice, quote the numbers your notebook produced under both versions, and argue against the alternative in its strongest form. We will give most marks to a decision that changed the result, defended with numbers from your own notebook.*
     """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Regression & Classification (+/- Sleep Info Columns)
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Regression: Sleep Info Included**
+    """)
+    return
+
+
+@app.cell
+def _(
+    ACTIVITY,
+    CHOICES,
+    DEMOGRAPHICS,
+    SLEEP,
+    df_test,
+    df_train,
+    evaluate,
+    pipeline,
+):
+    # Cell _
+    # Regression: Sleep Info Included
+
+    sleep_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES, SLEEP], 'next_day_fatigue_score', 'regression')
+    sleep_reg_eval = evaluate(sleep_reg, df_test, 'next_day_fatigue_score', 'regression')
+
+    print(sleep_reg_eval)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Regression: Sleep Info Excluded**
+    """)
+    return
+
+
+@app.cell
+def _(ACTIVITY, CHOICES, DEMOGRAPHICS, df_test, df_train, evaluate, pipeline):
+    # Cell _
+    # Regression: Sleep Info Excluded
+
+    nosleep_reg = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'next_day_fatigue_score', 'regression')
+    nosleep_reg_eval = evaluate(nosleep_reg, df_test, 'next_day_fatigue_score', 'regression')
+
+    print(nosleep_reg_eval)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Classification: Sleep Info Included**
+    """)
+    return
+
+
+@app.cell
+def _(
+    ACTIVITY,
+    CHOICES,
+    DEMOGRAPHICS,
+    SLEEP,
+    df_test,
+    df_train,
+    evaluate,
+    pd,
+    pipeline,
+):
+    # Cell _
+    # Classification: Sleep Info Included
+
+    sleep_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES, SLEEP], 'sleep_debt_category', 'classification')
+    sleep_class_eval = evaluate(sleep_class, df_test, 'sleep_debt_category', 'classification')
+
+    print(sleep_class_eval)
+
+    sleep_class_preds = sleep_class.predict(df_test[sleep_class.feature_names_in_])
+    pd.crosstab(df_test['sleep_debt_category'], sleep_class_preds,
+                rownames=['actual'], colnames=['predicted'])
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Classification: Sleep Info Excluded**
+    """)
+    return
+
+
+@app.cell
+def _(
+    ACTIVITY,
+    CHOICES,
+    DEMOGRAPHICS,
+    df_test,
+    df_train,
+    evaluate,
+    pd,
+    pipeline,
+):
+    # Cell _
+    # Classification: Sleep Info Excluded
+
+    nosleep_class = pipeline(df_train, [DEMOGRAPHICS, ACTIVITY, CHOICES], 'sleep_debt_category', 'classification')
+    nosleep_class_eval = evaluate(nosleep_class, df_test, 'sleep_debt_category', 'classification')
+
+    print(nosleep_class_eval)
+
+    nosleep_class_preds = nosleep_class.predict(df_test[nosleep_class.feature_names_in_])
+    pd.crosstab(df_test['sleep_debt_category'], nosleep_class_preds,
+                rownames=['actual'], colnames=['predicted'])
     return
 
 
