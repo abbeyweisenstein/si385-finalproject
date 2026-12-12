@@ -10,7 +10,7 @@
 
 import marimo
 
-__generated_with = "0.24.0"
+__generated_with = "0.25.2"
 app = marimo.App()
 
 
@@ -23,6 +23,8 @@ def _(mo):
     **Team**: prolly not
 
     **Members**: Abbey Halabis, Abbey Weisenstein, Gianna Borrelli, Olivia Lombardo
+
+    **GitHub URL**: https://github.com/abbeyweisenstein/si385-finalproject.git
     """)
     return
 
@@ -61,39 +63,6 @@ def _():
         plt,
         train_test_split,
     )
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ---
-    ---
-
-    # RUBRIC NOTES - DELETE CELL LATER
-
-    ### further section details are in italics within their sections below, and will also be deleted later
-
-    The notebook should run top to bottom from a clean kernel, and the report should be about 1,500 words, divided among the sections below.
-
-    Section	Roughly	Points
-    1. Question and context	150 words	20
-    2. Exploratory data analysis	400 words	45
-    3. Analysis	450 words	55
-    4. Limitations	250 words	30
-    5. One decision defended	250 words	30
-
-    The word counts are a guide to where the effort belongs rather than a limit, and code cells do not count towards them.
-
-    Session 26, on Monday December 7, will be an open lab and project clinic. Please bring the notebook in whatever state it is in, and we will spend the session going through drafts with teams.
-
-    If your data are small enough to upload, please include them; if not, the notebook should download them in a cell, so that it runs for us as it ran for you.
-
-    **NAME CELLS WITH NUMERICALS (ex. "Cell 1")**
-
-    ---
-    ---
-    """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -600,7 +569,6 @@ def _():
     # Sleep Info Columns 
     SLEEP = (["sleep_onset_latency_min", "total_sleep_hours", "rem_sleep_pct",
             "deep_sleep_pct", "awakenings_count", "sleep_efficiency_pct", "sleep_hrv"], [])
-
     return ACTIVITY, AI_COLS, CHOICES, DEMOGRAPHICS, SLEEP
 
 
@@ -977,6 +945,22 @@ def _(
     return noai_class, noai_class_eval
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **Test**
+
+    We ask whether adding `exercise_type` and `exercise_rigor` improves out-of-sample prediction.
+
+    **H0:** it does not (the AI model is no better than the model without them)
+
+    **H1:** it does
+
+    Both models were fit once on the training set, so we resample the 2,125 test rows with replacement 2,000 times, recompute each model's $R^2$ (fatigue) and accuracy (sleep debt) on every resample, and take the difference. The 95% interval is the middle 95% of those differences, and the one-sided p-value is the share of resamples where the AI model is no better. This assumes the test rows are independent (true by construction in simulated data), and it captures test-set noise only, not variation from refitting on a different training split.
+    """)
+    return
+
+
 @app.cell
 def _(
     ai_class,
@@ -1085,7 +1069,7 @@ def _(mo):
 
     **Hypothesis Test on the AI Extension**
 
-    Controlling for `DEMOGRAPHICS`, `ACTIVITY`, and `CHOICES`, adding the AI-generated exercise features produces virtually zero out-of-sample gain. Random Forest test $R^2$ remains unchanged at 0.447 (MAE 0.560; diff = +0.0004, 95% CI `[-0.0023, 0.0032]`, one-sided $p = 0.3660$), and Logistic Regression sleep-debt accuracy shifts negligibly from 0.538 to 0.541 (diff = +0.0023, 95% CI `[-0.0056, 0.0094]`, $p = 0.2865$) (Cells 30, 31, 32, 33, 34, 35). Because Claude derived `exercise_type` and `exercise_rigor` directly from existing variables like `physical_activity_min` and `age`, the synthetic columns merely repackage signal already present in the baseline dataset rather than adding new predictive information (Cells 11, 34, 35).
+    Controlling for `DEMOGRAPHICS`, `ACTIVITY`, and `CHOICES`, adding the AI-generated exercise features produces virtually zero out-of-sample gain. Random Forest test $R^2$ remains unchanged at 0.447 (MAE 0.560; diff = +0.0004, 95% CI `[-0.0023, 0.0032]`, one-sided $p = 0.3660$), and Logistic Regression sleep-debt accuracy shifts negligibly from 0.538 to 0.541 (diff = +0.0023, 95% CI `[-0.0056, 0.0094]`, $p = 0.2865$) (Cells 30, 31, 32, 33, 34, 35). Because Claude derived `exercise_type` and `exercise_rigor` directly from existing variables like `physical_activity_min` and `age`, the synthetic columns appears to just repackage signal already present in the baseline dataset rather than adding new predictive information (Cells 11, 34, 35).
     """)
     return
 
@@ -1281,7 +1265,7 @@ def _(
             ], verbose_feature_names_out=False),
             LinearRegression(),
         ).fit(df_train[numeric + categorical], df_train["next_day_fatigue_score"])
-    
+
         coef = pd.Series(model[-1].coef_, index=model[0].get_feature_names_out())
         return {
             "Test R2": round(model.score(df_test[numeric + categorical], df_test["next_day_fatigue_score"]), 3),
@@ -1310,7 +1294,7 @@ def _(mo):
 
     **Decision**
 
-    In defining our feature groups and primary models, we chose to exclude overnight sleep metrics (`SLEEP`: `total_sleep_hours`, `sleep_efficiency_pct`, `sleep_onset_latency_min`, `rem_sleep_pct`, `deep_sleep_pct`, `awakenings_count`, and `sleep_hrv`) from our main predictive models, rejecting the alternative of including all available physiological sleep columns (Cells 21, 30, 31, 32, 33).
+    In defining our feature groups and primary models, we chose to exclude overnight sleep metrics (`SLEEP`: `total_sleep_hours`, `sleep_efficiency_pct`, `sleep_onset_latency_min`, `rem_sleep_pct`, `deep_sleep_pct`, `awakenings_count`, and `sleep_hrv`) from our main predictive models, rejecting the alternative of including all available physiological sleep columns (Cells 21, 36, 37, 38, 39).
 
     **Evidence from Our Models**
 
